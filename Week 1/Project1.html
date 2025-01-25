@@ -6,6 +6,7 @@
   <title>Document</title>
   <script>
     let canvas;
+    let currentFrameNumber = 0;
     let sceneList = [];
 
     class Rectangle {
@@ -41,9 +42,15 @@
     }
 
     function updateAndDraw() {
+      currentFrameNumber++;
+
+      console.log(currentFrameNumber);
+
       for (let rectangle of sceneList) {
         rectangle.draw();
       }
+
+      // requestAnimationFrame(updateAndDraw);
     }
 
   </script>

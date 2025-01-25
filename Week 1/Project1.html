@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Document</title>
   <script>
+    let canvas;
+
     class Rectangle {
       constructor(x, y, color, velocity = 0) {
         this.x = x;
@@ -18,27 +20,22 @@
       }
 
       draw() {
+        const ctx = canvas.getContext("2d");
 
+        ctx.fillStyle = this.color;
+        ctx.fillRect(this.x, this.y, 100, 50);
+        ctx.strokeRect(20, 20, 100, 50)
       }
     }
-
-    let canvas;
 
     function init() {
       console.log("Hello World!");
       canvas = document.getElementById("canvas");
 
       let myRectangle = new Rectangle(20, 20, "rgb(255, 0, 0)");
-      draw(myRectangle);
+      myRectangle.draw();
     }
 
-    function draw(rectangle) {
-      const ctx = canvas.getContext("2d");
-
-      ctx.fillStyle = rectangle.color;
-      ctx.fillRect(rectangle.x, rectangle.y, 100, 50);
-      ctx.strokeRect(20, 20, 100, 50)
-    }
 
   </script>
 </head>

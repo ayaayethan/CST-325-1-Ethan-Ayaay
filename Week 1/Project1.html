@@ -42,7 +42,19 @@
     }
 
     function updateAndDraw() {
-      currentFrameNumber++;
+      // generate random x and y values
+      let x = Math.floor(Math.random() * 300);
+      let y = Math.floor(Math.random() * 300);
+
+      // generate random rgb values
+      let r = Math.floor(Math.random() * 256);
+      let g = Math.floor(Math.random() * 256);
+      let b = Math.floor(Math.random() * 256);
+
+      let color = `rgb(${r},${g},${b})`;
+
+      let newRectangle = new Rectangle(x, y, color);
+      sceneList.push(newRectangle);
 
       for (let rectangle of sceneList) {
         rectangle.draw();
@@ -53,6 +65,8 @@
     }
 
     function updateStats() {
+      currentFrameNumber++;
+
       let framep = document.getElementById("frameCount");
       framep.innerText = "Frame Count: " + currentFrameNumber;
 

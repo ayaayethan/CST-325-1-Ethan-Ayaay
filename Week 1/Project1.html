@@ -5,21 +5,38 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Document</title>
   <script>
+    class Rectangle {
+      constructor(x, y, color, velocity = 0) {
+        this.x = x;
+        this.y = y;
+        this.color = color;
+        this.velocity = velocity;
+      }
+
+      update() {
+
+      }
+
+      draw() {
+
+      }
+    }
+
     let canvas;
 
     function init() {
       console.log("Hello World!");
-
       canvas = document.getElementById("canvas");
 
-      draw();
+      let myRectangle = new Rectangle(20, 20, "rgb(255, 0, 0)");
+      draw(myRectangle);
     }
 
-    function draw() {
+    function draw(rectangle) {
       const ctx = canvas.getContext("2d");
 
-      ctx.fillStyle = "red";
-      ctx.fillRect(20, 20, 100, 50);
+      ctx.fillStyle = rectangle.color;
+      ctx.fillRect(rectangle.x, rectangle.y, 100, 50);
       ctx.strokeRect(20, 20, 100, 50)
     }
 

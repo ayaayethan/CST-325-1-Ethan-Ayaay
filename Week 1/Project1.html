@@ -44,13 +44,20 @@
     function updateAndDraw() {
       currentFrameNumber++;
 
-      console.log(currentFrameNumber);
-
       for (let rectangle of sceneList) {
         rectangle.draw();
       }
 
-      // requestAnimationFrame(updateAndDraw);
+      requestAnimationFrame(updateAndDraw);
+      updateStats();
+    }
+
+    function updateStats() {
+      let framep = document.getElementById("frameCount");
+      framep.innerText = "Frame Count: " + currentFrameNumber;
+
+      let rectp = document.getElementById("rectangleCount");
+      rectp.innerText = "Rectangle Count: " + sceneList.length;
     }
 
   </script>
@@ -64,9 +71,9 @@
   >
   </canvas>
 
-  <p>Frame Count: 0</p>
+  <p id="frameCount">Frame Count: 0</p>
   <br>
-  <p>Rectangle Count: 0</p>
+  <p id="rectangleCount">Rectangle Count: 0</p>
 
 </body>
 </html>

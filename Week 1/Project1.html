@@ -6,6 +6,7 @@
   <title>Document</title>
   <script>
     let canvas;
+    let sceneList = [];
 
     class Rectangle {
       constructor(x, y, color, velocity = 0) {
@@ -23,8 +24,8 @@
         const ctx = canvas.getContext("2d");
 
         ctx.fillStyle = this.color;
-        ctx.fillRect(this.x, this.y, 100, 50);
-        ctx.strokeRect(20, 20, 100, 50)
+        ctx.fillRect(this.x, this.y, 50, 50);
+        ctx.strokeRect(this.x, this.y, 50, 50)
       }
     }
 
@@ -32,10 +33,18 @@
       console.log("Hello World!");
       canvas = document.getElementById("canvas");
 
-      let myRectangle = new Rectangle(20, 20, "rgb(255, 0, 0)");
-      myRectangle.draw();
+      sceneList.push(new Rectangle(20, 20, "rgb(255, 0, 0)"));
+      sceneList.push(new Rectangle(80, 20, "rgb(255, 0, 0)"));
+      sceneList.push(new Rectangle(140, 20, "rgb(255, 0, 0)"));
+
+      updateAndDraw();
     }
 
+    function updateAndDraw() {
+      for (let rectangle of sceneList) {
+        rectangle.draw();
+      }
+    }
 
   </script>
 </head>

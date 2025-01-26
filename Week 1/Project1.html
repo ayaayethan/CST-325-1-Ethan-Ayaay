@@ -60,11 +60,15 @@
       let newRectangle = new Rectangle(x, y, color);
       sceneList.push(newRectangle);
 
-      for (let rectangle of sceneList) {
-        rectangle.draw();
-        rectangle.update();
-      }
+      for (let i = 0; i < sceneList.length; i++) {
+        let rect = sceneList[i];
 
+        rect.draw();
+        rect.update();
+
+        // remove rectangle from sceneList if its y value exceeds bounds
+        if (rect.y >= 201) sceneList.splice(i, 1);
+      }
 
       requestAnimationFrame(updateAndDraw);
       updateStats();

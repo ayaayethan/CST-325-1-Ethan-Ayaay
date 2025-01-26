@@ -10,15 +10,19 @@
     let sceneList = [];
 
     class Rectangle {
-      constructor(x, y, color, velocity = 0) {
+      constructor(x, y, color) {
         this.x = x;
         this.y = y;
         this.color = color;
-        this.velocity = velocity;
+        this.velocity = {
+          x: 0,
+          y: 0
+        };
       }
 
       update() {
-
+        this.velocity.y++;
+        this.y += this.velocity.y * 0.16;
       }
 
       draw() {
@@ -34,17 +38,13 @@
       console.log("Hello World!");
       canvas = document.getElementById("canvas");
 
-      sceneList.push(new Rectangle(20, 20, "rgb(255, 0, 0)"));
-      sceneList.push(new Rectangle(80, 20, "rgb(255, 0, 0)"));
-      sceneList.push(new Rectangle(140, 20, "rgb(255, 0, 0)"));
-
       updateAndDraw();
     }
 
     function updateAndDraw() {
       // generate random x and y values
-      let x = Math.floor(Math.random() * 300);
-      let y = Math.floor(Math.random() * 300);
+      let x = Math.floor(Math.random() * 301);
+      let y = Math.floor(Math.random() * 201);
 
       // generate random rgb values
       let r = Math.floor(Math.random() * 256);
@@ -58,7 +58,9 @@
 
       for (let rectangle of sceneList) {
         rectangle.draw();
+        rectangle.update();
       }
+
 
       requestAnimationFrame(updateAndDraw);
       updateStats();

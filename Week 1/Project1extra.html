@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <script>
+    let canvas;
+    let currentFrameNumber = 0;
+    let sceneList = [];
+
+    class Rectangle {
+      constructor(x, y, size, color) {
+        this.x = x;
+        this.y = y;
+        this.size = size;
+        this.color = color;
+        this.velocity = {
+          x: 0,
+          y: 0
+        };
+      }
+
+      update() {
+        this.velocity.y++;
+        this.y += this.velocity.y * 0.16;
+
+        this.size -= 0.7
+      }
+
+      draw() {
+        const ctx = canvas.getContext("2d");
+
+        ctx.fillStyle = this.color;
+        ctx.fillRect(this.x, this.y, 2, this.size);
+      }
+    }
+
+    function init() {
+      console.log("Hello World!");
+      canvas = document.getElementById("canvas");
+
+      updateAndDraw();
+    }
+
+    function updateAndDraw() {
+      // clear rectangles from canvas
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0,0,300,200);
+
+      // generate random x value
+      let x = Math.floor(Math.random() * 301);
+
+      let color = "rgb(3,169,252)"; // light blueish for rain
+
+      let newRectangle = new Rectangle(x, -50, 43, color);
+      sceneList.push(newRectangle);
+
+      for (let i = 0; i < sceneList.length; i++) {
+        let rect = sceneList[i];
+
+        rect.draw();
+        rect.update();
+
+        // remove rectangle from sceneList if its y value exceeds bounds
+        if (rect.y >= 201) sceneList.splice(i, 1);
+      }
+
+      requestAnimationFrame(updateAndDraw);
+      updateStats();
+    }
+
+    function updateStats() {
+      currentFrameNumber++;
+
+      let framep = document.getElementById("frameCount");
+      framep.innerText = "Frame Count: " + currentFrameNumber;
+
+      let rectp = document.getElementById("rectangleCount");
+      rectp.innerText = "Rectangle Count: " + sceneList.length;
+    }
+
+  </script>
+</head>
+<body onload="init()">
+  <canvas
+    id="canvas"
+    width="300"
+    height="200"
+    style="border: 1px solid gray"
+  >
+  </canvas>
+
+  <p id="frameCount">Frame Count: 0</p>
+  <br>
+  <p id="rectangleCount">Rectangle Count: 0</p>
+
+</body>
+</html>

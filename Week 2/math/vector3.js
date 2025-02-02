@@ -45,6 +45,10 @@ class Vector3 {
     negate() {
         // multiply 'this' vector by -1
         // This SHOULD change the values of this.x, this.y, and this.z
+        this.x *= -1;
+        this.y *= -1;
+        this.z *= -1;
+
         return this;
     }
 

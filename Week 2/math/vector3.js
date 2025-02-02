@@ -116,6 +116,12 @@ class Vector3 {
     normalize() {
         // todo - Change the components of this vector so that its magnitude will equal 1.
         // This SHOULD change the values of this.x, this.y, and this.z
+        let magnitude = this.length();
+
+        this.x *= (1/magnitude);
+        this.y *= (1/magnitude);
+        this.z *= (1/magnitude);
+
         return this;
     }
 
@@ -123,7 +129,11 @@ class Vector3 {
     dot(other) {
         // todo - return the dot product between this vector and "other"
         // This should NOT change the values of this.x, this.y, and this.z
-        return 0;
+        let xProduct = this.x * other.x;
+        let yProduct = this.y * other.y;
+        let zProduct = this.z * other.z
+
+        return xProduct + yProduct + zProduct;
     }
 
     //=============================================================================

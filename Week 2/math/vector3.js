@@ -56,6 +56,10 @@ class Vector3 {
     add(v) {
         // todo - add v to 'this' vector
         // This SHOULD change the values of this.x, this.y, and this.z
+        this.x += v.x;
+        this.y += v.y;
+        this.z += v.z;
+
         return this;
     }
 
@@ -63,6 +67,10 @@ class Vector3 {
     subtract(v) {
         // todo - subtract v from 'this' vector
         // This SHOULD change the values of this.x, this.y, and this.z
+        this.x -= v.x;
+        this.y -= v.y;
+        this.z -= v.z;
+
         return this;
     }
 

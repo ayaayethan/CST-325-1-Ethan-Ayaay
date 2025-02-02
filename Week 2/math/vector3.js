@@ -78,6 +78,10 @@ class Vector3 {
     multiplyScalar(scalar) {
         // multiply 'this' vector by "scalar"
         // This SHOULD change the values of this.x, this.y, and this.z
+        this.x *= scalar;
+        this.y *= scalar;
+        this.z *= scalar;
+
         return this;
     }
 

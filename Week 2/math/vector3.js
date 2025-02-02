@@ -89,7 +89,11 @@ class Vector3 {
     length() {
         // todo - return the magnitude (A.K.A. length) of 'this' vector
         // This should NOT change the values of this.x, this.y, and this.z
-        return 0;
+        let xSquared = Math.pow(this.x, 2);
+        let ySquared = Math.pow(this.y, 2);
+        let zSquared = Math.pow(this.z, 2);
+
+        return Math.sqrt(xSquared + ySquared + zSquared);
     }
 
     //-----------------------------------------------------------------------------
@@ -100,7 +104,12 @@ class Vector3 {
         // There are many occasions where knowing the exact length is unnecessary
         // and the square can be substituted instead (for performance reasons).
         // This function should NOT have to take the square root of anything.
-        return 0;
+
+        let xSquared = Math.pow(this.x, 2);
+        let ySquared = Math.pow(this.y, 2);
+        let zSquared = Math.pow(this.z, 2);
+
+        return xSquared + ySquared + zSquared;
     }
 
     //-----------------------------------------------------------------------------

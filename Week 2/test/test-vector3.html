@@ -51,7 +51,7 @@
         function testDefaultValues() {
             reporter.reportTestStart("Default Values");
             try {
-                const v2 = new Vector3(0, 0, 0);
+                const v2 = new Vector3();
                 assert(vectorEqual(v2, 0, 0, 0), "Default Values");
                 reporter.reportTestEnd(true);
             } catch (err) {

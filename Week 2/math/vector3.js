@@ -9,101 +9,109 @@
  */
 
 class Vector3 {
-    constructor(x, y, z) {
+    constructor(x = 0, y = 0, z = 0) {
         this.x = x;
         this.y = y;
         this.z = z;
         // todo - make sure to set a default value in case x, y, or z is not passed in
     }
 
-    //----------------------------------------------------------------------------- 
+    //-----------------------------------------------------------------------------
     set(x, y, z) {
         // todo set 'this' object's values to those from x, y, and z
+        this.x = x;
+        this.y = y;
+        this.z = z;
+
         return this;
     }
 
-    //----------------------------------------------------------------------------- 
+    //-----------------------------------------------------------------------------
     clone() {
         return new Vector3(this.x, this.y, this.z);
     }
 
-    //----------------------------------------------------------------------------- 
+    //-----------------------------------------------------------------------------
     copy(other) {
         // copy the values from other into 'this'
+        this.x = other.x;
+        this.y = other.y;
+        this.z = other.z;
+
         return this;
     }
 
-    //----------------------------------------------------------------------------- 
+    //-----------------------------------------------------------------------------
     negate() {
         // multiply 'this' vector by -1
         // This SHOULD change the values of this.x, this.y, and this.z
         return this;
     }
 
-    //----------------------------------------------------------------------------- 
+    //-----------------------------------------------------------------------------
     add(v) {
         // todo - add v to 'this' vector
         // This SHOULD change the values of this.x, this.y, and this.z
         return this;
     }
 
-    //----------------------------------------------------------------------------- 
+    //-----------------------------------------------------------------------------
     subtract(v) {
         // todo - subtract v from 'this' vector
         // This SHOULD change the values of this.x, this.y, and this.z
         return this;
     }
 
-    //----------------------------------------------------------------------------- 
+    //-----------------------------------------------------------------------------
     multiplyScalar(scalar) {
         // multiply 'this' vector by "scalar"
         // This SHOULD change the values of this.x, this.y, and this.z
         return this;
     }
 
-    //----------------------------------------------------------------------------- 
+    //-----------------------------------------------------------------------------
     length() {
         // todo - return the magnitude (A.K.A. length) of 'this' vector
         // This should NOT change the values of this.x, this.y, and this.z
         return 0;
     }
 
-    //----------------------------------------------------------------------------- 
+    //-----------------------------------------------------------------------------
     lengthSqr() {
         // todo - return the squared magnitude of this vector ||v||^2
         // This should NOT change the values of this.x, this.y, and this.z
 
-        // There are many occasions where knowing the exact length is unnecessary 
-        // and the square can be substituted instead (for performance reasons).  
+        // There are many occasions where knowing the exact length is unnecessary
+        // and the square can be substituted instead (for performance reasons).
         // This function should NOT have to take the square root of anything.
         return 0;
     }
 
-    //----------------------------------------------------------------------------- 
+    //-----------------------------------------------------------------------------
     normalize() {
         // todo - Change the components of this vector so that its magnitude will equal 1.
         // This SHOULD change the values of this.x, this.y, and this.z
         return this;
     }
 
-    //----------------------------------------------------------------------------- 
+    //-----------------------------------------------------------------------------
     dot(other) {
         // todo - return the dot product between this vector and "other"
         // This should NOT change the values of this.x, this.y, and this.z
         return 0;
     }
 
-    //============================================================================= 
+    //=============================================================================
     // The functions below must be completed in order to receive an "A"
 
 
-    //----------------------------------------------------------------------------- 
+    //-----------------------------------------------------------------------------
     rescale(newScale) {
         // todo - Change this vector's length to be newScale
         return this;
     }
 
-    //----------------------------------------------------------------------------- 
+    //-----------------------------------------------------------------------------
     static fromTo(fromPoint, toPoint) {
         if (!(fromPoint instanceof Vector3) || !(toPoint instanceof Vector3)) {
             console.error("fromTo requires two vectors: 'from' and 'to'");
@@ -112,14 +120,14 @@ class Vector3 {
         //        NOTE - "fromPoint" and "toPoint" should not be altered
     }
 
-    //----------------------------------------------------------------------------- 
+    //-----------------------------------------------------------------------------
     static angle(v1, v2) {
         // todo - calculate the angle in degrees between vectors v1 and v2. Do NOT
         //        change any values on the vectors themselves
         return 0;
     }
 
-    //----------------------------------------------------------------------------- 
+    //-----------------------------------------------------------------------------
     static project(vectorToProject, otherVector) {
         // todo - return a vector that points in the same direction as "otherVector"
         //        but whose length is the projection of "vectorToProject" onto "otherVector"

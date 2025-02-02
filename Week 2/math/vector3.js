@@ -143,6 +143,8 @@ class Vector3 {
     //-----------------------------------------------------------------------------
     rescale(newScale) {
         // todo - Change this vector's length to be newScale
+
+
         return this;
     }
 
@@ -153,6 +155,12 @@ class Vector3 {
         }
         // todo - return the vector that goes from "fromPoint" to "toPoint"
         //        NOTE - "fromPoint" and "toPoint" should not be altered
+
+        let x = toPoint.x - fromPoint.x;
+        let y = toPoint.y - fromPoint.y;
+        let z = toPoint.z - fromPoint.z;
+
+        return new Vector3(x, y, z);
     }
 
     //-----------------------------------------------------------------------------

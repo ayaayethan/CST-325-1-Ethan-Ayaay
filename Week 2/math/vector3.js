@@ -167,9 +167,13 @@ class Vector3 {
     static angle(v1, v2) {
         // todo - calculate the angle in degrees between vectors v1 and v2. Do NOT
         //        change any values on the vectors themselves
+        let dotProduct = v1.dot(v2);
 
+        let length1 = v1.length();
+        let length2 = v2.length();
 
-        return 0;
+        return Math.acos(dotProduct/(length1 * length2)) * (180 / Math.PI);
+
     }
 
     //-----------------------------------------------------------------------------
@@ -178,12 +182,14 @@ class Vector3 {
         //        but whose length is the projection of "vectorToProject" onto "otherVector"
         //        NOTE - "vectorToProject" and "otherVector" should NOT be altered (i.e. use clone)
         //        See "Vector Projection Slides" under "Extras" for more info.
+
+        // Formula: (A dot Bhat) * Bhat
+
         let vectorA = vectorToProject.clone();
-        let vectorB = otherVector.clone();
+        let vectorB = otherVector.clone().normalize();
 
-        let dotProductA = vectorA.dot(vectorB);
-        let BlengthSqr = vectorB.lengthSqr();
+        let dotProduct = vectorA.dot(vectorB);
 
-        return vectorB.multiplyScalar(dotProductA/BlengthSqr);
+        return vectorB.multiplyScalar(dotProduct);
     }
 }

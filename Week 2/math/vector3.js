@@ -143,7 +143,12 @@ class Vector3 {
     //-----------------------------------------------------------------------------
     rescale(newScale) {
         // todo - Change this vector's length to be newScale
+        let length = this.length();
+        let mult = newScale / length;
 
+        this.x *= mult;
+        this.y *= mult;
+        this.z *= mult;
 
         return this;
     }

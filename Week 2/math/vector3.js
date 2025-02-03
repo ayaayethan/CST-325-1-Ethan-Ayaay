@@ -131,7 +131,7 @@ class Vector3 {
         // This should NOT change the values of this.x, this.y, and this.z
         let xProduct = this.x * other.x;
         let yProduct = this.y * other.y;
-        let zProduct = this.z * other.z
+        let zProduct = this.z * other.z;
 
         return xProduct + yProduct + zProduct;
     }
@@ -167,6 +167,8 @@ class Vector3 {
     static angle(v1, v2) {
         // todo - calculate the angle in degrees between vectors v1 and v2. Do NOT
         //        change any values on the vectors themselves
+
+
         return 0;
     }
 
@@ -176,5 +178,12 @@ class Vector3 {
         //        but whose length is the projection of "vectorToProject" onto "otherVector"
         //        NOTE - "vectorToProject" and "otherVector" should NOT be altered (i.e. use clone)
         //        See "Vector Projection Slides" under "Extras" for more info.
+        let vectorA = vectorToProject.clone();
+        let vectorB = otherVector.clone();
+
+        let dotProductA = vectorA.dot(vectorB);
+        let BlengthSqr = vectorB.lengthSqr();
+
+        return vectorB.multiplyScalar(dotProductA/BlengthSqr);
     }
 }

@@ -76,25 +76,28 @@ class Sphere {
         let c = (fromCenterToOrigin.dot(fromCenterToOrigin)) - this.radius ** 2;
 
         // calculate discriminant
-        let discriminant = Math.sqrt((b ** 2) - 4 * (a * c));
+        let discriminant = (b ** 2) - 4 * (a * c);
 
-        if (discriminant < 0 || isNaN(discriminant) ) return result; // No solutions
+        if (discriminant < 0) return result; // No solutions
 
         let alpha;
 
         if (discriminant === 0) { // One solution
             alpha = (-1 * b)/(2 * a);
         } else if (discriminant > 0) { // Two solutions
-            let alpha1 = ((-1 * b) + discriminant)/ (2 * a);
-            let alpha2 = ((-1 * b) - discriminant)/ (2 * a);
+            let alpha1 = ((-1 * b) + Math.sqrt(discriminant))/ (2 * a);
+            let alpha2 = ((-1 * b) - Math.sqrt(discriminant))/ (2 * a);
             alpha = Math.min(alpha1, alpha2);
         }
 
         if (alpha < 0) return result;
 
+        let point = origin.add(direction.multiplyScalar(alpha));
+        let normal = (point.clone().subtract(this.center)).normalize()
+
         result.hit = true;
-        result.point = origin.add(direction.multiplyScalar(alpha));
-        result.normal = (result.point.subtract(this.center)).normalize();
+        result.point = point;
+        result.normal = normal;
         result.distance = alpha;
 
         return result;

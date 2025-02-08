@@ -63,40 +63,39 @@ class Sphere {
         //    If valid intersection:
         //      return { hit: true, point: <Vector3>, normal: <Vector3>, distance: <Number> };
 
-        let direction = ray.direction.clone().normalize();
+        // clone direction and origin
+        let direction = ray.direction.clone();
         let origin = ray.origin.clone();
 
-        let a = direction.dot(direction);
-        let b = 2 * (direction.dot(origin.subtract(this.center)));
-        let c = ((origin.subtract(this.center)).dot(origin.subtract(this.center))) - this.radius ** 2;
+        // calculate vector from center to origin
+        let fromCenterToOrigin = origin.clone().subtract(this.center);
 
+        // calculate coefficients
+        let a = direction.dot(direction);
+        let b = 2 * (direction.dot(fromCenterToOrigin));
+        let c = (fromCenterToOrigin.dot(fromCenterToOrigin)) - this.radius ** 2;
+
+        // calculate discriminant
         let discriminant = Math.sqrt((b ** 2) - 4 * (a * c));
 
+        if (discriminant < 0 || isNaN(discriminant) ) return result; // No solutions
+
+        let alpha;
+
         if (discriminant === 0) { // One solution
-            let alpha = (-1 * b)/(2 * a);
-
-            if (alpha < 0) return result;
-
-            result.hit = true;
-            result.point = origin.add(direction.multiplyScalar(alpha));
-            result.normal = (result.point.subtract(this.center)).normalize();
-            result.distance = alpha;
-
+            alpha = (-1 * b)/(2 * a);
         } else if (discriminant > 0) { // Two solutions
             let alpha1 = ((-1 * b) + discriminant)/ (2 * a);
             let alpha2 = ((-1 * b) - discriminant)/ (2 * a);
-
-            if (alpha1 < 0 || alpha2 < 0) {
-              return result;
-            }
-
-            let alpha = Math.min(alpha1, alpha2);
-
-            result.hit = true;
-            result.point = origin.add(direction.multiplyScalar(alpha));
-            result.normal = (result.point.subtract(this.center)).normalize();
-            result.distance = alpha;
+            alpha = Math.min(alpha1, alpha2);
         }
+
+        if (alpha < 0) return result;
+
+        result.hit = true;
+        result.point = origin.add(direction.multiplyScalar(alpha));
+        result.normal = (result.point.subtract(this.center)).normalize();
+        result.distance = alpha;
 
         return result;
     }

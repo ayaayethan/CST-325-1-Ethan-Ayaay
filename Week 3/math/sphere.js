@@ -75,6 +75,8 @@ class Sphere {
         if (discriminant === 0) { // One solution
             let alpha = (-1 * b)/(2 * a);
 
+            if (alpha < 0) return result;
+
             result.hit = true;
             result.point = origin.add(direction.multiplyScalar(alpha));
             result.normal = (result.point.subtract(this.center)).normalize();
@@ -83,6 +85,10 @@ class Sphere {
         } else if (discriminant > 0) { // Two solutions
             let alpha1 = ((-1 * b) + discriminant)/ (2 * a);
             let alpha2 = ((-1 * b) - discriminant)/ (2 * a);
+
+            if (alpha1 < 0 || alpha2 < 0) {
+              return result;
+            }
 
             let alpha = Math.min(alpha1, alpha2);
 

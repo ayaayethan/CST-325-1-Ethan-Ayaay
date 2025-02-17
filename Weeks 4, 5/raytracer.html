@@ -11,6 +11,7 @@
 <script src='math/ray.js'></script>
 <script src='math/sphere.js'></script>
 <script src='math/plane.js'></script>
+<script src='math/disk.js'></script>
 <script>
 
 // Canvas setup, don't need to anything in this section ************************
@@ -110,38 +111,40 @@ function updateAndRender(timeElapsed) {
 			const sphereResult = sphere.raycast(pixelRay);
 			const planeResult = plane.raycast(pixelRay);
 
-			let pixelColor = 0.1;
+			let pixelValue = 0.1;
 			let normal = null;
 			let point = null;
 
 			// determine which hit object is the closest (in case there is more than 1 hit)
 			if (sphereResult.hit && planeResult.hit) {
+
 				if (sphereResult.distance < planeResult.distance) {
-					pixelColor = 0.8;
+					pixelValue = 0.8;
 					normal = sphereResult.normal;
 					point = sphereResult.point;
 				} else {
-					pixelColor = 0.5;
+					pixelValue = 0.5;
 					normal = planeResult.normal;
 					point = planeResult.point;
 				}
+
 			} else if (sphereResult.hit) {
-				pixelColor = 0.8;
+				pixelValue = 0.8;
 				normal = sphereResult.normal;
 				point = sphereResult.point;
 			} else if (planeResult.hit) {
-				pixelColor = 0.5;
+				pixelValue = 0.5;
 				normal = planeResult.normal;
 				point = planeResult.point;
 			}
 
 			if (normal !== null && point !== null) { // If we hit a plane or a sphere
 				let normalDotLight = lightPosition.clone().subtract(point).normalize().dot(normal); // get the dot product of the normal and vector to the light
-				pixelColor *= normalDotLight; // multiply it with the pixelColor
+				pixelValue *= normalDotLight; // multiply it with the pixelColor
 			}
 
 			// set color
-			setPixelColor(xPixelIndex, yPixelIndex, pixelColor);
+			setPixelColor(xPixelIndex, yPixelIndex, pixelValue);
 		}
 	}
 

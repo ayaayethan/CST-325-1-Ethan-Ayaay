@@ -64,8 +64,8 @@ let eyeCoordinate = new Vector3(0, 0, eyeDistance); // Will be initialized after
 // They also provide a "raycast" function that you can pass a ray to
 // in order to find intersection between the ray and the object
 
-let sphere; // todo = new Sphere(..., ...);
-let plane; // todo = new Plane(..., ...);
+let sphere = new Sphere(new Vector3(0, 0, 0), 0.25); // todo = new Sphere(..., ...);
+let plane = new Plane(new Vector3(0, 1, 0), new Vector3(0, -0.25, 0)); // todo = new Plane(..., ...);
 
 // end of raytracer setup ******************************************************
 

@@ -67,7 +67,7 @@ let eyeCoordinate = new Vector3(0, 0, eyeDistance); // Will be initialized after
 
 let sphere = new Sphere(new Vector3(0, 0, 0), 0.25); // todo = new Sphere(..., ...);
 let plane = new Plane(new Vector3(0, 1, 0), new Vector3(0, -0.25, 0)); // todo = new Plane(..., ...);
-let disk = new Disk(new Vector3(0, -1, 0), new Vector3(-0.70, 0.50, 0), 0.2);
+let disk = new Disk(new Vector3(0, -1, 0), new Vector3(-0.50, 0.50, 0), 0.35);
 
 let lightPosition = new Vector3(1, 0, 0); // Light position in the scene
 
@@ -118,6 +118,7 @@ function updateAndRender(timeElapsed) {
 			let point = null;
 
 			// determine which hit object is the closest (in case there is more than 1 hit)
+			// TODO: Clean this mess up man...
 			if (
 				sphereResult.hit &&
 				planeResult.hit &&

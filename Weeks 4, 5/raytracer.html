@@ -35,16 +35,16 @@ const canvasContext = canvas.getContext('2d');
 const imageData = canvasContext.getImageData(0, 0, pixelsAcross, pixelsDown);
 // end canvas setup section *****************************************************
 
-
 // Raytracer scene data setup
 const fov = 45;   // if this changes, your code should still work
-let fovRadians; // todo -> convert degrees to radians
+let fovRadians = fov * (Math.PI/180); // todo -> convert degrees to radians
 
-let pixelWidth; // todo -> what's the size of a pixel from left to right?
-let pixelHalfWidth; // todo -> half of the pixel width
+let pixelWidth = 2 / pixelsAcross; // todo -> what's the size of a pixel from left to right?
+let pixelHalfWidth = pixelWidth / 2; // todo -> half of the pixel width
 
 // How far away (scalar) the eye is from the image plane (see project guide for more info)
-let eyeDistance; // = todo -> hint: related to tangent and field of view
+let eyeDistance = 1 / Math.tan(fov/2); // = todo -> hint: related to tangent and field of view
+
 // -----------
 // |         /
 // |        /
@@ -56,7 +56,7 @@ let eyeDistance; // = todo -> hint: related to tangent and field of view
 // |  /
 // | /
 
-let eyeCoordinate; // Will be initialized after eyeDistance is set
+let eyeCoordinate = new Vector3(0, 0, eyeDistance); // Will be initialized after eyeDistance is set
 
 // Define the scene objects here ------------------
 

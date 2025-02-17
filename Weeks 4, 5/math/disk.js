@@ -29,10 +29,14 @@ class Disk {
 
       if (alpha <= 0) return result; // no hits
 
-      result.hit = true;
-      result.point = origin.clone().add(direction.multiplyScalar(alpha));
-      result.normal = this.normal;
-      result.distance = alpha;
+      let point = origin.clone().add(direction.multiplyScalar(alpha));
+
+      if ((point.clone().subtract(this.center)).length() <= this.radius) { // if the distance from the center to the intersection point is less than or equal to our radius, we've hit
+        result.hit = true;
+        result.point = point;
+        result.normal = this.normal;
+        result.distance = alpha;
+      }
 
       return result;
   }

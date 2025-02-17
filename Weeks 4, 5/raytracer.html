@@ -35,16 +35,16 @@ const canvasContext = canvas.getContext('2d');
 const imageData = canvasContext.getImageData(0, 0, pixelsAcross, pixelsDown);
 // end canvas setup section *****************************************************
 
-
 // Raytracer scene data setup
 const fov = 45;   // if this changes, your code should still work
-let fovRadians; // todo -> convert degrees to radians
+let fovRadians = fov * (Math.PI/180); // todo -> convert degrees to radians
 
-let pixelWidth; // todo -> what's the size of a pixel from left to right?
-let pixelHalfWidth; // todo -> half of the pixel width
+let pixelWidth = 2 / pixelsAcross; // todo -> what's the size of a pixel from left to right?
+let pixelHalfWidth = pixelWidth / 2; // todo -> half of the pixel width
 
 // How far away (scalar) the eye is from the image plane (see project guide for more info)
-let eyeDistance; // = todo -> hint: related to tangent and field of view
+let eyeDistance = 1 / Math.tan(fov/2); // = todo -> hint: related to tangent and field of view
+
 // -----------
 // |         /
 // |        /
@@ -56,7 +56,7 @@ let eyeDistance; // = todo -> hint: related to tangent and field of view
 // |  /
 // | /
 
-let eyeCoordinate; // Will be initialized after eyeDistance is set
+let eyeCoordinate = new Vector3(0, 0, eyeDistance); // Will be initialized after eyeDistance is set
 
 // Define the scene objects here ------------------
 
@@ -64,8 +64,10 @@ let eyeCoordinate; // Will be initialized after eyeDistance is set
 // They also provide a "raycast" function that you can pass a ray to
 // in order to find intersection between the ray and the object
 
-let sphere; // todo = new Sphere(..., ...);
-let plane; // todo = new Plane(..., ...);
+let sphere = new Sphere(new Vector3(0, 0, 0), 0.25); // todo = new Sphere(..., ...);
+let plane = new Plane(new Vector3(0, 1, 0), new Vector3(0, -0.25, 0)); // todo = new Plane(..., ...);
+
+let lightPosition = new Vector3(1, 0, 0); // Light position in the scene
 
 // end of raytracer setup ******************************************************
 
@@ -76,10 +78,10 @@ function generateRayForPixel(xPixelIndex, yPixelIndex) {
 	const pixelY = 1 - pixelHalfWidth - pixelWidth * yPixelIndex;
 	const pixelCoordinate = new Vector3(pixelX, pixelY, 0);
 
-	let direction; // = vector from the eye to the pixel
+	let direction = pixelCoordinate.clone().subtract(eyeCoordinate); // = vector from the eye to the pixel
 
 	// Creates a ray from the eye toward the pixelCoordinate
-	let pixelRay; // = new Ray(...);
+	let pixelRay = new Ray(eyeCoordinate, direction); // = new Ray(...);
 	return pixelRay;
 }
 
@@ -101,21 +103,45 @@ function updateAndRender(timeElapsed) {
 		for (let xPixelIndex = 0; xPixelIndex < pixelsAcross; ++xPixelIndex) {
 
 			// Uncomment this once you've coded generateRayForPixel
-			// const pixelRay = generateRayForPixel(xPixelIndex, yPixelIndex);
+			const pixelRay = generateRayForPixel(xPixelIndex, yPixelIndex);
 
 			// See if the ray intersects the sphere or the plane (or every object in our scene)
 			// Uncomment when your sphere or plane code is ready
-			// const sphereResult = sphere.raycast(pixelRay);
-			// const planeResult = plane.raycast(pixelRay);
+			const sphereResult = sphere.raycast(pixelRay);
+			const planeResult = plane.raycast(pixelRay);
+
+			let pixelColor = 0.1;
+			let normal = null;
+			let point = null;
 
 			// determine which hit object is the closest (in case there is more than 1 hit)
+			if (sphereResult.hit && planeResult.hit) {
+				if (sphereResult.distance < planeResult.distance) {
+					pixelColor = 0.8;
+					normal = sphereResult.normal;
+					point = sphereResult.point;
+				} else {
+					pixelColor = 0.5;
+					normal = planeResult.normal;
+					point = planeResult.point;
+				}
+			} else if (sphereResult.hit) {
+				pixelColor = 0.8;
+				normal = sphereResult.normal;
+				point = sphereResult.point;
+			} else if (planeResult.hit) {
+				pixelColor = 0.5;
+				normal = planeResult.normal;
+				point = planeResult.point;
+			}
 
-			// if we hit something {
-				setPixelColor(xPixelIndex, yPixelIndex, 0.5); // middle gray
-			// } else {
-				// we didn't hit anything, choose an appropriate backbround color
-				// setPixelColor(xPixelIndex, yPixelIndex, 0.1); // dark gray
-			//}
+			if (normal !== null && point !== null) { // If we hit a plane or a sphere
+				let normalDotLight = lightPosition.clone().subtract(point).normalize().dot(normal); // get the dot product of the normal and vector to the light
+				pixelColor *= normalDotLight; // multiply it with the pixelColor
+			}
+
+			// set color
+			setPixelColor(xPixelIndex, yPixelIndex, pixelColor);
 		}
 	}
 

@@ -67,6 +67,8 @@ let eyeCoordinate = new Vector3(0, 0, eyeDistance); // Will be initialized after
 let sphere = new Sphere(new Vector3(0, 0, 0), 0.25); // todo = new Sphere(..., ...);
 let plane = new Plane(new Vector3(0, 1, 0), new Vector3(0, -0.25, 0)); // todo = new Plane(..., ...);
 
+let lightPosition = new Vector3(1, 0, 0); // Light position in the scene
+
 // end of raytracer setup ******************************************************
 
 
@@ -108,17 +110,38 @@ function updateAndRender(timeElapsed) {
 			const sphereResult = sphere.raycast(pixelRay);
 			const planeResult = plane.raycast(pixelRay);
 
-			// determine which hit object is the closest (in case there is more than 1 hit)
+			let pixelColor = 0.1;
+			let normal = null;
+			let point = null;
 
-			// if we hit something
-			if (sphereResult.hit) {
-				setPixelColor(xPixelIndex, yPixelIndex, 0.8); // middle gray
+			// determine which hit object is the closest (in case there is more than 1 hit)
+			if (sphereResult.hit && planeResult.hit) {
+				if (sphereResult.distance < planeResult.distance) {
+					pixelColor = 0.8;
+					normal = sphereResult.normal;
+					point = sphereResult.point;
+				} else {
+					pixelColor = 0.5;
+					normal = planeResult.normal;
+					point = planeResult.point;
+				}
+			} else if (sphereResult.hit) {
+				pixelColor = 0.8;
+				normal = sphereResult.normal;
+				point = sphereResult.point;
 			} else if (planeResult.hit) {
-				setPixelColor(xPixelIndex, yPixelIndex, 0.5)
-			} else {
-				// we didn't hit anything, choose an appropriate backbround color
-				setPixelColor(xPixelIndex, yPixelIndex, 0.1); // dark gray
+				pixelColor = 0.5;
+				normal = planeResult.normal;
+				point = planeResult.point;
 			}
+
+			if (normal !== null && point !== null) { // If we hit a plane or a sphere
+				let normalDotLight = lightPosition.clone().subtract(point).normalize().dot(normal); // get the dot product of the normal and vector to the light
+				pixelColor *= normalDotLight; // multiply it with the pixelColor
+			}
+
+			// set color
+			setPixelColor(xPixelIndex, yPixelIndex, pixelColor);
 		}
 	}
 

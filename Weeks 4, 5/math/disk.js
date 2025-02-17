@@ -25,7 +25,11 @@ class Disk {
       let direction = ray.direction.clone();
       let origin = ray.origin.clone();
 
-      let alpha = (this.center.clone().subtract(origin)).dot(this.normal) / direction.dot(this.normal);
+      let denom = direction.dot(this.normal);
+
+      if (denom === 0) return result;
+
+      let alpha = (this.center.clone().subtract(origin)).dot(this.normal) / denom;
 
       if (alpha <= 0) return result; // no hits
 

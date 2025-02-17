@@ -101,17 +101,18 @@ function updateAndRender(timeElapsed) {
 		for (let xPixelIndex = 0; xPixelIndex < pixelsAcross; ++xPixelIndex) {
 
 			// Uncomment this once you've coded generateRayForPixel
-			// const pixelRay = generateRayForPixel(xPixelIndex, yPixelIndex);
+			const pixelRay = generateRayForPixel(xPixelIndex, yPixelIndex);
 
 			// See if the ray intersects the sphere or the plane (or every object in our scene)
 			// Uncomment when your sphere or plane code is ready
-			// const sphereResult = sphere.raycast(pixelRay);
+			const sphereResult = sphere.raycast(pixelRay);
 			// const planeResult = plane.raycast(pixelRay);
 
 			// determine which hit object is the closest (in case there is more than 1 hit)
+			let sphereColor = sphereResult.hit ? 0.8 : 0.1;
 
 			// if we hit something {
-				setPixelColor(xPixelIndex, yPixelIndex, 0.5); // middle gray
+				setPixelColor(xPixelIndex, yPixelIndex, sphereColor); // middle gray
 			// } else {
 				// we didn't hit anything, choose an appropriate backbround color
 				// setPixelColor(xPixelIndex, yPixelIndex, 0.1); // dark gray

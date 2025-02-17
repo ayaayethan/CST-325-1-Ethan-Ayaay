@@ -76,10 +76,10 @@ function generateRayForPixel(xPixelIndex, yPixelIndex) {
 	const pixelY = 1 - pixelHalfWidth - pixelWidth * yPixelIndex;
 	const pixelCoordinate = new Vector3(pixelX, pixelY, 0);
 
-	let direction; // = vector from the eye to the pixel
+	let direction = pixelCoordinate.clone().subtract(eyeCoordinate); // = vector from the eye to the pixel
 
 	// Creates a ray from the eye toward the pixelCoordinate
-	let pixelRay; // = new Ray(...);
+	let pixelRay = new Ray(eyeCoordinate, direction); // = new Ray(...);
 	return pixelRay;
 }
 

@@ -6,7 +6,7 @@
  */
 
 class Box {
-  constructor(minH = new Vector(0, 0, 0), maxH = new Vector(1, 1, 1)) {
+  constructor(minH = new Vector3(0, 0, 0), maxH = new Vector3(1, 1, 1)) {
     this.minH = minH;
     this.maxH = maxH;
   }
@@ -47,40 +47,38 @@ class Box {
       let alphaEnter = Math.max(xEnter, yEnter, zEnter);
       let alphaExit = Math.min(xExit, yExit, zExit);
 
-      if (alphaExit < 0) return result; // no hit, interesction behind the ray
+      if (alphaExit < 0 || alphaEnter > alphaExit) return result; // no hit, interesction behind the ray
 
       let point = ray.origin.clone().add(ray.direction.multiplyScalar(alphaEnter));
 
+
       // Determine the normal based on which side of the box was hit
+
+      // Calculate the difference between each point's coordinate to each face
+      let dxMin = Math.abs(point.x - this.minH.x);
+      let dxMax = Math.abs(point.x - this.maxH.x);
+      let dyMin = Math.abs(point.y - this.minH.y);
+      let dyMax = Math.abs(point.y - this.maxH.y);
+      let dzMin = Math.abs(point.z - this.minH.z);
+      let dzMax = Math.abs(point.z - this.maxH.z);
+
+      let minDiff = Math.min(dxMin, dxMax, dyMin, dyMax, dzMin, dzMax);
       let normal = new Vector3(0, 0, 0);
 
-      if (point.x > point.y && point.x > point.z) { // If the point's x value is biggest, intersection is on left or right side
-        let maxDiff = Math.abs(point.x - this.maxH.x)
-        let minDiff = Math.abs(point.x - this.minH.x)
+      // Whichever the smallest difference is, is the face the intersection is closest to
 
-        if (maxDiff < minDiff) { // closer to max, facing right
-          normal.x = 1;
-        } else { // facing left
-          normal.x = -1;
-        }
-      } else if (point.y > point.x && point.y > point.z) { // If the point's y value is biggest, intersection is on top or bottom
-        let maxDiff = Math.abs(point.y - this.maxH.y)
-        let minDiff = Math.abs(point.y - this.minH.y)
-
-        if (maxDiff < minDiff) { // closer to max, facing up
-          normal.y = 1;
-        } else { // facing down
-          normal.y = -1;
-        }
-      } else if (point.z > point.x && point.z > point.y) { // If the point's z value is biggest, intersections is on front or back face
-        let maxDiff = Math.abs(point.z - this.maxH.z)
-        let minDiff = Math.abs(point.z - this.minH.z)
-
-        if (maxDiff < minDiff) { // closer to max, facing front
-          normal.z = 1;
-        } else { // facing back
-          normal.z = -1;
-        }
+      if (minDiff === dxMin) {
+          normal = new Vector3(-1, 0, 0);
+      } else if (minDiff === dxMax) {
+          normal = new Vector3(1, 0, 0);
+      } else if (minDiff === dyMin) {
+          normal = new Vector3(0, -1, 0);
+      } else if (minDiff === dyMax) {
+          normal = new Vector3(0, 1, 0);
+      } else if (minDiff === dzMin) {
+          normal = new Vector3(0, 0, -1);
+      } else if (minDiff === dzMax) {
+          normal = new Vector3(0, 0, 1);
       }
 
       result.hit = true;

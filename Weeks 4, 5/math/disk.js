@@ -26,12 +26,10 @@ class Disk {
       let origin = ray.origin.clone();
 
       let denom = direction.dot(this.normal);
-
       if (denom === 0) return result;
 
       let alpha = (this.center.clone().subtract(origin)).dot(this.normal) / denom;
-
-      if (alpha <= 0) return result; // no hits
+      if (alpha < 0) return result; // no hits
 
       let point = origin.clone().add(direction.multiplyScalar(alpha));
 

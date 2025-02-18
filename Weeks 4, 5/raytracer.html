@@ -12,6 +12,7 @@
 <script src='math/sphere.js'></script>
 <script src='math/plane.js'></script>
 <script src='math/disk.js'></script>
+<script src='math/box.js'></script>
 <script>
 
 // Canvas setup, don't need to anything in this section ************************
@@ -65,9 +66,10 @@ let eyeCoordinate = new Vector3(0, 0, eyeDistance); // Will be initialized after
 // They also provide a "raycast" function that you can pass a ray to
 // in order to find intersection between the ray and the object
 
-let sphere = new Sphere(new Vector3(0, 0, 0), 0.25); // todo = new Sphere(..., ...);
+let sphere = new Sphere(new Vector3(0.30, 0, 0), 0.25); // todo = new Sphere(..., ...);
 let plane = new Plane(new Vector3(0, 1, 0), new Vector3(0, -0.25, 0)); // todo = new Plane(..., ...);
-let disk = new Disk(new Vector3(0, -1, 0), new Vector3(-0.50, 0.50, 0), 0.35);
+let disk = new Disk(new Vector3(0, -1, 0), new Vector3(0, 0.50, 0), 0.35);
+let box = new Box(new Vector3(-0.40, -0.15, 0.5), new Vector3(-0.10, 0.15, 0.7));
 
 let lightPosition = new Vector3(1, 0, 0); // Light position in the scene
 
@@ -112,46 +114,38 @@ function updateAndRender(timeElapsed) {
 			const sphereResult = sphere.raycast(pixelRay);
 			const planeResult = plane.raycast(pixelRay);
 			const diskResult = disk.raycast(pixelRay);
+			const boxResult = box.raycast(pixelRay);
 
 			let pixelValue = 0.1; // default pixel value for no intersections
 			let normal = null;
 			let point = null;
 
 			// determine which hit object is the closest (in case there is more than 1 hit)
-			// TODO: Clean this mess up man...
-			if (
-				sphereResult.hit &&
-				planeResult.hit &&
-				diskResult.hit
-			) {
 
-				if (sphereResult.distance < planeResult.distance) {
-					pixelValue = 0.8;
-					normal = sphereResult.normal;
-					point = sphereResult.point;
-				} else {
-					pixelValue = 0.5;
-					normal = planeResult.normal;
-					point = planeResult.point;
+			// map each object into an array
+			let objects = [
+				{ result: sphereResult, value: 0.8 },
+				{ result: planeResult, value: 0.5 },
+				{ result: diskResult, value: 0.8 },
+				{ result: boxResult, value: 0.8 }
+			];
+
+			// filter the objects based on the ones that hit
+			let hitObjects = objects.filter( obj => obj.result.hit );
+
+			if (hitObjects.length > 0) {
+				// find the object with the smallest distance
+				let closestObj = hitObjects[0];
+
+				for (let i = 1; i < hitObjects.length; i++) {
+					let curr = hitObjects[i];
+					if (curr.result.distance < closestObj.result.distance) closestObj = curr;
 				}
 
-			} else if (sphereResult.hit || diskResult.hit) {
-				pixelValue = 0.8;
-
-				if (sphereResult.hit) {
-					normal = sphereResult.normal;
-					point = sphereResult.point;
-				} else {
-					normal = diskResult.normal;
-					point = diskResult.point;
-				}
-
-			} else if (planeResult.hit) {
-				pixelValue = 0.5;
-				normal = planeResult.normal;
-				point = planeResult.point;
+				pixelValue = closestObj.value;
+				normal = closestObj.result.normal;
+				point = closestObj.result.point;
 			}
-
 
 			if (normal !== null && point !== null) { // If we hit some object
 				let normalDotLight = lightPosition.clone().subtract(point).normalize().dot(normal); // get the dot product of the normal and vector to the light

@@ -56,7 +56,7 @@ let eyeDistance = 1 / Math.tan(fov/2); // = todo -> hint: related to tangent and
 // |  /
 // | /
 
-let eyeCoordinate = new Vector3(0, 0, eyeDistance); // Will be initialized after eyeDistance is set
+let eyeCoordinate = new Vector3(-0.5, 0, eyeDistance); // Will be initialized after eyeDistance is set
 
 // Define the scene objects here ------------------
 
@@ -92,6 +92,21 @@ function setPixelColor(xPixelIndex, yPixelIndex, shadeOfGray /*[0,1]*/) {
 	imageData.data[index + 1] = shadeOfGray * 255; // green channel
 	imageData.data[index + 2] = shadeOfGray * 255; // blue channel
 	imageData.data[index + 3] = 255;
+}
+
+// -----------------------------------------------------------------------------
+function isInShadow(obj, lightDistance, origin) {
+	// Check if ray intersects with obj passed in
+
+	if (obj.hit) {
+		let intersectionDistance = origin.clone().subtract(obj.point).length();
+
+		console.log(intersectionDistance)
+
+		if (intersectionDistance < lightDistance) return true;
+	}
+
+	return false;
 }
 
 // -----------------------------------------------------------------------------
@@ -143,8 +158,20 @@ function updateAndRender(timeElapsed) {
 			}
 
 			if (normal !== null && point !== null) { // If we hit some object
-				let normalDotLight = lightPosition.clone().subtract(point).normalize().dot(normal); // get the dot product of the normal and vector to the light
-				pixelValue *= normalDotLight; // multiply it with the pixelColor
+
+				// cast a shadow ray to the light, if that ray intersects an object do a distance check
+				let directionToLight = lightPosition.clone().subtract(point);
+				let shadowRay = new Ray(point, directionToLight.normalize());
+				let sphereIntersect = sphere.raycast(shadowRay);
+
+				// if distance to intersection is less than distance to the light, we're in shadow
+				if (isInShadow(sphereIntersect, directionToLight.length(), point)) {
+					pixelValue = 0.1;
+				} else { // else, we're directly facing the light
+					let normalDotLight = lightPosition.clone().subtract(point).normalize().dot(normal); // get the dot product of the normal and vector to the light
+					pixelValue *= normalDotLight; // multiply it with the pixelColor
+
+				}
 			}
 
 			// set color

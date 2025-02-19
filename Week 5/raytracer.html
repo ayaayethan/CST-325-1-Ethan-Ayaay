@@ -96,6 +96,9 @@ function setPixelColor(xPixelIndex, yPixelIndex, shadeOfGray /*[0,1]*/) {
 
 // -----------------------------------------------------------------------------
 function updateAndRender(timeElapsed) {
+	let seconds = timeElapsed * 0.001;
+	lightPosition.x = Math.cos(seconds) * 0.5;
+	lightPosition.z = Math.sin(seconds) * 0.5;
   // Go through every pixel
   // NOTE! You should only call setPixelColor once per pixel.  Otherwise, the
   // last time you call it will be the color and overwrite previous calls.

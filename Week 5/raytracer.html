@@ -95,18 +95,21 @@ function setPixelColor(xPixelIndex, yPixelIndex, shadeOfGray /*[0,1]*/) {
 }
 
 // -----------------------------------------------------------------------------
-function isInShadow(obj, lightDistance, origin) {
-	// Check if ray intersects with obj passed in
+function isInShadow(point, normal) {
+	let directionToLight = lightPosition.clone().subtract(point); // create a vector from the intersection point to the light
+	let shadowRayOrigin = point.clone(); // clone the point to be used as the shadowRayOrigin
+	shadowRayOrigin.add(normal.clone().multiplyScalar(0.0001)) // Offset the origin along the surface normal
 
-	if (obj.hit) {
-		let intersectionDistance = origin.clone().subtract(obj.point).length();
+	let shadowRay = new Ray(shadowRayOrigin, directionToLight); // create a new shadow ray
+	let sphereIntersect = sphere.raycast(shadowRay); // check if it intersects the sphere
 
-		console.log(intersectionDistance)
-
-		if (intersectionDistance < lightDistance) return true;
+	if (sphereIntersect.hit) { // If we hit the sphere
+		let lightDistance = directionToLight.length(); // calculate the distance to the light
+		let intersectionDistance = sphereIntersect.point.clone().subtract(point).length(); // calculate the distance from the intersection to the point
+		return intersectionDistance < lightDistance; // return whether the intersection distance is less than lightDistance
 	}
 
-	return false;
+	return false; // otherwise return false, we're not in shadow
 }
 
 // -----------------------------------------------------------------------------
@@ -158,15 +161,9 @@ function updateAndRender(timeElapsed) {
 			}
 
 			if (normal !== null && point !== null) { // If we hit some object
-
-				// cast a shadow ray to the light, if that ray intersects an object do a distance check
-				let directionToLight = lightPosition.clone().subtract(point);
-				let shadowRay = new Ray(point, directionToLight.normalize());
-				let sphereIntersect = sphere.raycast(shadowRay);
-
 				// if distance to intersection is less than distance to the light, we're in shadow
-				if (isInShadow(sphereIntersect, directionToLight.length(), point)) {
-					pixelValue = 0.1;
+				if (isInShadow(point, normal)) {
+					pixelValue = 0; // set 0 for shadow
 				} else { // else, we're directly facing the light
 					let normalDotLight = lightPosition.clone().subtract(point).normalize().dot(normal); // get the dot product of the normal and vector to the light
 					pixelValue *= normalDotLight; // multiply it with the pixelColor

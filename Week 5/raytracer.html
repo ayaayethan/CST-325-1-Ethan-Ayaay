@@ -56,7 +56,7 @@ let eyeDistance = 1 / Math.tan(fov/2); // = todo -> hint: related to tangent and
 // |  /
 // | /
 
-let eyeCoordinate = new Vector3(-0.5, 0, eyeDistance); // Will be initialized after eyeDistance is set
+let eyeCoordinate = new Vector3(0, 0, eyeDistance); // Will be initialized after eyeDistance is set
 
 // Define the scene objects here ------------------
 
@@ -65,7 +65,13 @@ let eyeCoordinate = new Vector3(-0.5, 0, eyeDistance); // Will be initialized af
 // in order to find intersection between the ray and the object
 
 let sphere = new Sphere(new Vector3(0, 0, 0), 0.25); // todo = new Sphere(..., ...);
-let plane = new Plane(new Vector3(0, 1, 0), new Vector3(0, -0.25, 0)); // todo = new Plane(..., ...);
+let floor = new Plane(new Vector3(0, 1, 0), new Vector3(0, -0.25, 0)); // todo = new Plane(..., ...);
+let ceiling = new Plane(new Vector3(0, -1, 0), new Vector3(0, 1, 0));
+let leftWall = new Plane(new Vector3(1, 0, 0), new Vector3(-1, 0, 0), new Vector3(1, 0, 0));
+let rightWall = new Plane(new Vector3(-1, 0, 0), new Vector3(1, 0, 0), new Vector3(0, 1, 0));
+let backWall = new Plane(new Vector3(0, 0, 1), new Vector3(0, 0, -1));
+
+let scene = [sphere, floor, ceiling, leftWall, rightWall, backWall];
 
 let lightPosition = new Vector3(1, 0, 0); // Light position in the scene
 
@@ -86,11 +92,11 @@ function generateRayForPixel(xPixelIndex, yPixelIndex) {
 }
 
 // -----------------------------------------------------------------------------
-function setPixelColor(xPixelIndex, yPixelIndex, shadeOfGray /*[0,1]*/) {
+function setPixelColor(xPixelIndex, yPixelIndex, color /*[0,1]*/) {
 	const index = (yPixelIndex * pixelsAcross + xPixelIndex) * 4; // 4 bytes per pixel
-	imageData.data[index + 0] = shadeOfGray * 255; // red channel
-	imageData.data[index + 1] = shadeOfGray * 255; // green channel
-	imageData.data[index + 2] = shadeOfGray * 255; // blue channel
+	imageData.data[index + 0] = color.x * 255; // red channel
+	imageData.data[index + 1] = color.y * 255; // green channel
+	imageData.data[index + 2] = color.z * 255; // blue channel
 	imageData.data[index + 3] = 255;
 }
 
@@ -122,31 +128,24 @@ function updateAndRender(timeElapsed) {
   // last time you call it will be the color and overwrite previous calls.
 	for (let yPixelIndex = 0; yPixelIndex < pixelsDown; ++yPixelIndex) {
 		for (let xPixelIndex = 0; xPixelIndex < pixelsAcross; ++xPixelIndex) {
-
-			// Uncomment this once you've coded generateRayForPixel
 			const pixelRay = generateRayForPixel(xPixelIndex, yPixelIndex);
 
-			// See if the ray intersects the sphere or the plane (or every object in our scene)
-			// Uncomment when your sphere or plane code is ready
-			const sphereResult = sphere.raycast(pixelRay);
-			const planeResult = plane.raycast(pixelRay);
+			let sceneObjects = scene.map(obj => {
+				return {
+					result: obj.raycast(pixelRay),
+					color: obj.color
+				}
+			});
 
-			let pixelValue = 0.1; // default pixel value for no intersections
 			let normal = null;
 			let point = null;
+			let color = new Vector3(0, 0, 0); //default to black for no intersections
 
 			// determine which hit object is the closest (in case there is more than 1 hit)
-
-			// map each object into an array
-			let objects = [
-				{ result: sphereResult, value: 0.8 },
-				{ result: planeResult, value: 0.5 },
-			];
-
 			// filter the objects based on the ones that hit
-			let hitObjects = objects.filter( obj => obj.result.hit );
+			let hitObjects = sceneObjects.filter( obj => obj.result.hit );
 
-			if (hitObjects.length > 0) {
+			if (hitObjects.length > 0) { // if we've hit some object
 				// find the object with the smallest distance
 				let closestObj = hitObjects[0];
 
@@ -155,24 +154,20 @@ function updateAndRender(timeElapsed) {
 					if (curr.result.distance < closestObj.result.distance) closestObj = curr;
 				}
 
-				pixelValue = closestObj.value;
 				normal = closestObj.result.normal;
 				point = closestObj.result.point;
-			}
+				color = closestObj.color;
 
-			if (normal !== null && point !== null) { // If we hit some object
-				// if distance to intersection is less than distance to the light, we're in shadow
-				if (isInShadow(point, normal)) {
-					pixelValue = 0; // set 0 for shadow
-				} else { // else, we're directly facing the light
+				if (!isInShadow(point, normal)) { // we're directly facing the light
 					let normalDotLight = lightPosition.clone().subtract(point).normalize().dot(normal); // get the dot product of the normal and vector to the light
-					pixelValue *= normalDotLight; // multiply it with the pixelColor
-
+					color = color.clone().multiplyScalar(normalDotLight); // multiply color with the normal dot light
+				} else {
+					color = new Vector3(0, 0, 0); //black color for shadows
 				}
 			}
 
 			// set color
-			setPixelColor(xPixelIndex, yPixelIndex, pixelValue);
+			setPixelColor(xPixelIndex, yPixelIndex, color);
 		}
 	}
 

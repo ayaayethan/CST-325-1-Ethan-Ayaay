@@ -3,7 +3,7 @@
  * @param normal A Vector3 object representing the normal direction of the plane
  * @param validPoint A Vector3 object representing any point that lies on the plane (you choose)
  */
-var Plane = function(normal, validPoint) {
+var Plane = function(normal, validPoint, color) {
   // sanity checks -----------
   if (!(this instanceof Plane)) {
     console.error("Plane constructor must be called with the new operator");
@@ -30,7 +30,7 @@ var Plane = function(normal, validPoint) {
 }
 
 Plane.prototype = {
-  //----------------------------------------------------------------------------- 
+  //-----------------------------------------------------------------------------
 	raycast: function(ray) {
 		var numerator = this.normal.dot(this.validPoint) - (this.normal.dot(ray.origin));
 		var denominator = this.normal.dot(ray.direction);

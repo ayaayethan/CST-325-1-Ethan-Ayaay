@@ -67,8 +67,8 @@ let eyeCoordinate = new Vector3(0, 0, eyeDistance); // Will be initialized after
 let sphere = new Sphere(new Vector3(0, 0, 0), 0.25); // todo = new Sphere(..., ...);
 let floor = new Plane(new Vector3(0, 1, 0), new Vector3(0, -0.25, 0)); // todo = new Plane(..., ...);
 let ceiling = new Plane(new Vector3(0, -1, 0), new Vector3(0, 1, 0));
-let leftWall = new Plane(new Vector3(1, 0, 0), new Vector3(-1, 0, 0));
-let rightWall = new Plane(new Vector3(-1, 0, 0), new Vector3(1, 0, 0));
+let leftWall = new Plane(new Vector3(1, 0, 0), new Vector3(-1, 0, 0), new Vector3(1, 0, 0));
+let rightWall = new Plane(new Vector3(-1, 0, 0), new Vector3(1, 0, 0), new Vector3(0, 1, 0));
 let backWall = new Plane(new Vector3(0, 0, 1), new Vector3(0, 0, -1));
 
 let scene = [sphere, floor, ceiling, leftWall, rightWall, backWall];
@@ -92,11 +92,11 @@ function generateRayForPixel(xPixelIndex, yPixelIndex) {
 }
 
 // -----------------------------------------------------------------------------
-function setPixelColor(xPixelIndex, yPixelIndex, shadeOfGray /*[0,1]*/) {
+function setPixelColor(xPixelIndex, yPixelIndex, color /*[0,1]*/) {
 	const index = (yPixelIndex * pixelsAcross + xPixelIndex) * 4; // 4 bytes per pixel
-	imageData.data[index + 0] = shadeOfGray * 255; // red channel
-	imageData.data[index + 1] = shadeOfGray * 255; // green channel
-	imageData.data[index + 2] = shadeOfGray * 255; // blue channel
+	imageData.data[index + 0] = color.x * 255; // red channel
+	imageData.data[index + 1] = color.y * 255; // green channel
+	imageData.data[index + 2] = color.z * 255; // blue channel
 	imageData.data[index + 3] = 255;
 }
 
@@ -129,42 +129,45 @@ function updateAndRender(timeElapsed) {
 	for (let yPixelIndex = 0; yPixelIndex < pixelsDown; ++yPixelIndex) {
 		for (let xPixelIndex = 0; xPixelIndex < pixelsAcross; ++xPixelIndex) {
 			const pixelRay = generateRayForPixel(xPixelIndex, yPixelIndex);
-			let sceneObjects = scene.map(obj => obj.raycast(pixelRay));
 
-			let pixelValue = 0.1; // default pixel value for no intersections
+			let sceneObjects = scene.map(obj => {
+				return {
+					result: obj.raycast(pixelRay),
+					color: obj.color
+				}
+			});
+
 			let normal = null;
 			let point = null;
+			let color = new Vector3(0, 0, 0); //default to black for no intersections
 
 			// determine which hit object is the closest (in case there is more than 1 hit)
 			// filter the objects based on the ones that hit
-			let hitObjects = sceneObjects.filter( obj => obj.hit );
+			let hitObjects = sceneObjects.filter( obj => obj.result.hit );
 
-			if (hitObjects.length > 0) {
+			if (hitObjects.length > 0) { // if we've hit some object
 				// find the object with the smallest distance
 				let closestObj = hitObjects[0];
 
 				for (let i = 1; i < hitObjects.length; i++) {
 					let curr = hitObjects[i];
-					if (curr.distance < closestObj.distance) closestObj = curr;
+					if (curr.result.distance < closestObj.result.distance) closestObj = curr;
 				}
 
-				pixelValue = 0.8;
-				normal = closestObj.normal;
-				point = closestObj.point;
-			}
+				normal = closestObj.result.normal;
+				point = closestObj.result.point;
+				color = closestObj.color;
 
-			if (normal !== null && point !== null) { // If we hit some object
-				// if distance to intersection is less than distance to the light, we're in shadow
-				if (isInShadow(point, normal)) {
-					pixelValue = 0; // set 0 for shadow
-				} else { // else, we're directly facing the light
+				if (!isInShadow(point, normal)) { // we're directly facing the light
 					let normalDotLight = lightPosition.clone().subtract(point).normalize().dot(normal); // get the dot product of the normal and vector to the light
-					pixelValue *= normalDotLight; // multiply it with the pixelColor
+					color = color.clone().multiplyScalar(normalDotLight); // multiply color with the normal dot light
+				} else {
+					color = new Vector3(0, 0, 0); //black color for shadows
 				}
 			}
 
 			// set color
-			setPixelColor(xPixelIndex, yPixelIndex, pixelValue);
+			setPixelColor(xPixelIndex, yPixelIndex, color);
 		}
 	}
 

@@ -79,16 +79,36 @@ let lightPosition = new Vector3(1, 0, 0); // Light position in the scene
 
 
 // -----------------------------------------------------------------------------
-function generateRayForPixel(xPixelIndex, yPixelIndex) {
+function generateRayForPixel(xPixelIndex, yPixelIndex) { // updated to return an array of rays
 	const pixelX = -1 + pixelHalfWidth + pixelWidth * xPixelIndex;
 	const pixelY = 1 - pixelHalfWidth - pixelWidth * yPixelIndex;
-	const pixelCoordinate = new Vector3(pixelX, pixelY, 0);
+	// const pixelCoordinate = new Vector3(pixelX, pixelY, 0);
 
-	let direction = pixelCoordinate.clone().subtract(eyeCoordinate); // = vector from the eye to the pixel
+	// create 4 pixelCoordinates within this current pixel
+
+	// super-sampling offsets
+	let [topx, topy] = [pixelX - (pixelHalfWidth / 2), pixelY + pixelHalfWidth - 0.001] // x, y offests
+	let [leftx, lefty] = [pixelX - pixelHalfWidth + 0.001, pixelY - (pixelHalfWidth / 2)];
+	let [rightx, righty] = [pixelX + pixelHalfWidth - 0.001, pixelY + (pixelHalfWidth / 2)];
+	let [botx, boty] = [pixelX + (pixelHalfWidth / 2), pixelY - pixelHalfWidth + 0.001];
+
+	let coordinates = [
+		new Vector3(topx, topy, 0),
+		new Vector3(leftx, lefty, 0),
+		new Vector3(rightx, righty, 0),
+		new Vector3(botx, boty, 0)
+	];
+
+	let rays = coordinates.map(coord => {
+		 let direction = coord.clone().subtract(eyeCoordinate);
+		 return new Ray(eyeCoordinate, direction);
+	})
+
+	// let direction = pixelCoordinate.clone().subtract(eyeCoordinate); // = vector from the eye to the pixel
 
 	// Creates a ray from the eye toward the pixelCoordinate
-	let pixelRay = new Ray(eyeCoordinate, direction); // = new Ray(...);
-	return pixelRay;
+	// let pixelRay = new Ray(eyeCoordinate, direction); // = new Ray(...);
+	return rays;
 }
 
 // -----------------------------------------------------------------------------
@@ -128,46 +148,54 @@ function updateAndRender(timeElapsed) {
   // last time you call it will be the color and overwrite previous calls.
 	for (let yPixelIndex = 0; yPixelIndex < pixelsDown; ++yPixelIndex) {
 		for (let xPixelIndex = 0; xPixelIndex < pixelsAcross; ++xPixelIndex) {
-			const pixelRay = generateRayForPixel(xPixelIndex, yPixelIndex);
+			const pixelRays = generateRayForPixel(xPixelIndex, yPixelIndex);
+			let averageColor = new Vector3(0, 0, 0);
 
-			let sceneObjects = scene.map(obj => {
-				return {
-					result: obj.raycast(pixelRay),
-					color: obj.color
-				}
-			});
+			// iterate through each ray in pixelRays and accumulate an averageColor
+			for (let ray of pixelRays) {
+				let sceneObjects = scene.map(obj => { // map through each sceneObject, and return an object with result and color
+					return {
+						result: obj.raycast(ray),
+						color: obj.color
+					}
+				});
 
-			let normal = null;
-			let point = null;
-			let color = new Vector3(0, 0, 0); //default to black for no intersections
+				let normal = null;
+				let point = null;
+				let color = new Vector3(0, 0, 0); //default to black for no intersections
 
-			// determine which hit object is the closest (in case there is more than 1 hit)
-			// filter the objects based on the ones that hit
-			let hitObjects = sceneObjects.filter( obj => obj.result.hit );
+				// determine which hit object is the closest (in case there is more than 1 hit)
+				// filter the objects based on the ones that hit
+				let hitObjects = sceneObjects.filter( obj => obj.result.hit );
 
-			if (hitObjects.length > 0) { // if we've hit some object
-				// find the object with the smallest distance
-				let closestObj = hitObjects[0];
+				if (hitObjects.length > 0) { // if we've hit some object
+					// find the object with the smallest distance
+					let closestObj = hitObjects[0];
 
-				for (let i = 1; i < hitObjects.length; i++) {
-					let curr = hitObjects[i];
-					if (curr.result.distance < closestObj.result.distance) closestObj = curr;
-				}
+					for (let i = 1; i < hitObjects.length; i++) {
+						let curr = hitObjects[i];
+						if (curr.result.distance < closestObj.result.distance) closestObj = curr;
+					}
 
-				normal = closestObj.result.normal;
-				point = closestObj.result.point;
-				color = closestObj.color;
+					normal = closestObj.result.normal;
+					point = closestObj.result.point;
+					color = closestObj.color;
 
-				if (!isInShadow(point, normal)) { // we're directly facing the light
-					let normalDotLight = lightPosition.clone().subtract(point).normalize().dot(normal); // get the dot product of the normal and vector to the light
-					color = color.clone().multiplyScalar(normalDotLight); // multiply color with the normal dot light
-				} else {
-					color = new Vector3(0, 0, 0); //black color for shadows
+					if (!isInShadow(point, normal)) { // we're directly facing the light
+						let normalDotLight = lightPosition.clone().subtract(point).normalize().dot(normal); // get the dot product of the normal and vector to the light
+						color = color.clone().multiplyScalar(normalDotLight); // multiply color with the normal dot light
+					} else {
+						color = new Vector3(0, 0, 0); //black color for shadows
+					}
+
+					averageColor.add(color);
 				}
 			}
 
+			averageColor.multiplyScalar(1/4) //average out 4 samples
+
 			// set color
-			setPixelColor(xPixelIndex, yPixelIndex, color);
+			setPixelColor(xPixelIndex, yPixelIndex, averageColor);
 		}
 	}
 

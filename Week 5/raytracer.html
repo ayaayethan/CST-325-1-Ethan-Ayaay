@@ -164,6 +164,15 @@ function getColor(ray, currentDepth) {
 }
 
 // -----------------------------------------------------------------------------
+function computeReflectionRay(hit, ray) {
+	let v = hit.result.point;
+	let n = hit.result.normal;
+	let r = v.clone().subtract(n.multiplyScalar(2*(v.dot(n))));
+
+	return new Ray(v, r);
+}
+
+// -----------------------------------------------------------------------------
 function findClosestIntersection(ray) {
 	let hits = scene.map(obj => {
 		return {

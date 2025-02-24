@@ -221,15 +221,6 @@ function updateAndRender(timeElapsed) {
 
 			// iterate through each ray in pixelRays and accumulate an averageColor
 			for (let ray of pixelRays) {
-				// let obj = findClosestIntersection(ray);
-
-				// let normal = null;
-				// let point = null;
-				// let color = new Vector3(0, 0, 0); // default to black for no intersections
-
-				// if (obj !== null) {
-				// 	averageColor.add(computeLocalLighting(obj));
-				// }
 				averageColor.add(getColor(ray, 1));
 			}
 

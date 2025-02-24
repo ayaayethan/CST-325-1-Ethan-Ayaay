@@ -1,9 +1,10 @@
 class Sphere {
-    constructor(center = new Vector3(0, 0, 0), radius = 1, color = new Vector3(1, 1, 1)) {
+    constructor(center = new Vector3(0, 0, 0), radius = 1, color = new Vector3(1, 1, 1), isReflective = true) {
         // Clone the center vector to avoid external mutations
         this.center = center.clone();
         this.radius = radius;
         this.color = color;
+        this.reflective = true;
 
         // Validate and set default values if necessary
         // - Default center: Zero vector

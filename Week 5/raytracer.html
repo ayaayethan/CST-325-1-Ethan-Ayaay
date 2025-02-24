@@ -147,6 +147,11 @@ function getColor(ray, currentDepth) {
 
 	if (!hit) return new Vector3(0, 0, 0); // default black for no intersection
 
+	let localColor = computeLocalLighting(hit);
+
+	if (currentDepth < maxDepth && hit.object.reflective) {
+
+	}
 
 }
 
@@ -155,7 +160,7 @@ function findClosestIntersection(ray) {
 	let hits = scene.map(obj => {
 		return {
 			result: obj.raycast(ray),
-			color : obj.color
+			object : obj
 		}
 	}).filter(obj => obj.result.hit);
 
@@ -166,7 +171,7 @@ function findClosestIntersection(ray) {
 		let curr = hits[i];
 		if (curr.result.distance < closestObj.result.distance) closestObj = curr;
 	}
-	return closestObj; // { result: obj, color: obj.color }
+	return closestObj; // { result: obj, object: obj }
 
 }
 
@@ -177,7 +182,7 @@ function computeLocalLighting(hit) {
 
 	if (!isInShadow(point, normal)) { // we're directly facing the light
 		let normalDotLight = lightPosition.clone().subtract(point).normalize().dot(normal); // get the dot product of the normal and vector to the light
-		return hit.color.clone().multiplyScalar(normalDotLight); // multiply color with the normal dot light
+		return hit.object.color.clone().multiplyScalar(normalDotLight); // multiply color with the normal dot light
 	} else {
 		return new Vector3(0, 0, 0); //black color for shadows
 	}

@@ -30,6 +30,9 @@ canvas.style.cssText = 'width:' + (pixelsAcross * pixelScale) + 'px;height:' + (
 // Get the context from the canvas (in this case we just want 2d)
 const canvasContext = canvas.getContext('2d');
 
+// Max depth for recursive reflections
+const maxDepth = 2;
+
 // Get an array representing all of the pixels
 // Arranged left to right, top to bottom
 const imageData = canvasContext.getImageData(0, 0, pixelsAcross, pixelsDown);
@@ -139,6 +142,47 @@ function isInShadow(point, normal) {
 }
 
 // -----------------------------------------------------------------------------
+function getColor(ray, currentDepth) {
+	let hit = findClosestIntersection(ray);
+
+	if (!hit) return new Vector3(0, 0, 0); // default black for no intersection
+
+
+}
+
+// -----------------------------------------------------------------------------
+function findClosestIntersection(ray) {
+	let hits = scene.map(obj => {
+		return {
+			result: obj.raycast(ray),
+			color : obj.color
+		}
+	}).filter(obj => obj.result.hit);
+
+	if (hits.length === 0) return null; // no hits
+
+	let closestObj = hits[0];
+	for (let i = 1; i < hits.length; i++) {
+		let curr = hits[i];
+		if (curr.result.distance < closestObj.result.distance) closestObj = curr;
+	}
+	return closestObj; // { result: obj, color: obj.color }
+
+}
+
+// -----------------------------------------------------------------------------
+function computeLocalLighting(hit) {
+	let point = hit.result.point;
+	let normal = hit.result.normal;
+
+	if (!isInShadow(point, normal)) { // we're directly facing the light
+		let normalDotLight = lightPosition.clone().subtract(point).normalize().dot(normal); // get the dot product of the normal and vector to the light
+		return hit.color.clone().multiplyScalar(normalDotLight); // multiply color with the normal dot light
+	} else {
+		return new Vector3(0, 0, 0); //black color for shadows
+	}
+}
+// -----------------------------------------------------------------------------
 function updateAndRender(timeElapsed) {
 	let seconds = timeElapsed * 0.001;
 	lightPosition.x = Math.cos(seconds) * 0.5;
@@ -153,42 +197,14 @@ function updateAndRender(timeElapsed) {
 
 			// iterate through each ray in pixelRays and accumulate an averageColor
 			for (let ray of pixelRays) {
-				let sceneObjects = scene.map(obj => { // map through each sceneObject, and return an object with result and color
-					return {
-						result: obj.raycast(ray),
-						color: obj.color
-					}
-				});
+				let obj = findClosestIntersection(ray);
 
 				let normal = null;
 				let point = null;
-				let color = new Vector3(0, 0, 0); //default to black for no intersections
+				let color = new Vector3(0, 0, 0); // default to black for no intersections
 
-				// determine which hit object is the closest (in case there is more than 1 hit)
-				// filter the objects based on the ones that hit
-				let hitObjects = sceneObjects.filter( obj => obj.result.hit );
-
-				if (hitObjects.length > 0) { // if we've hit some object
-					// find the object with the smallest distance
-					let closestObj = hitObjects[0];
-
-					for (let i = 1; i < hitObjects.length; i++) {
-						let curr = hitObjects[i];
-						if (curr.result.distance < closestObj.result.distance) closestObj = curr;
-					}
-
-					normal = closestObj.result.normal;
-					point = closestObj.result.point;
-					color = closestObj.color;
-
-					if (!isInShadow(point, normal)) { // we're directly facing the light
-						let normalDotLight = lightPosition.clone().subtract(point).normalize().dot(normal); // get the dot product of the normal and vector to the light
-						color = color.clone().multiplyScalar(normalDotLight); // multiply color with the normal dot light
-					} else {
-						color = new Vector3(0, 0, 0); //black color for shadows
-					}
-
-					averageColor.add(color);
+				if (obj !== null) {
+					averageColor.add(computeLocalLighting(obj));
 				}
 			}
 

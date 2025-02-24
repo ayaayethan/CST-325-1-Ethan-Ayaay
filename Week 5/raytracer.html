@@ -149,24 +149,24 @@ function getColor(ray, currentDepth) {
 
 	let localColor = computeLocalLighting(hit);
 
-	if (currentDepth < maxDepth && hit.object.reflective) {
+	if (currentDepth < maxDepth && hit.object.reflective) { // used pseudocode from prompt as guide
 		let reflectionRay = computeReflectionRay(hit, ray);
 		let reflectionColor = getColor(reflectionRay, currentDepth + 1);
 		let localWeight = 1.0 - hit.object.reflectivity;
-		let reflectionWeight = hit.object.reflectivtiy;
+		let reflectionWeight = hit.object.reflectivity;
 
-		let finalColor = (localColor.clone().multiplyScalar(localWeight)).add(reflectionColor.clone().multiplyScalar(reflectionWeight));
-	} else {
-		let finalColor = localColor.clone();
+		return (localColor.clone().multiplyScalar(localWeight)).add(reflectionColor.clone().multiplyScalar(reflectionWeight));
 	}
 
-	return finalColor;
+	return localColor;
 }
 
 // -----------------------------------------------------------------------------
 function computeReflectionRay(hit, ray) {
-	let v = hit.result.point;
-	let n = hit.result.normal;
+	let offset = 0.001;
+
+	let n = hit.result.normal.clone();
+	let v = ray.direction.clone().add(n.clone().multiplyScalar(offset));
 	let r = v.clone().subtract(n.multiplyScalar(2*(v.dot(n))));
 
 	return new Ray(v, r);
@@ -219,15 +219,16 @@ function updateAndRender(timeElapsed) {
 
 			// iterate through each ray in pixelRays and accumulate an averageColor
 			for (let ray of pixelRays) {
-				let obj = findClosestIntersection(ray);
+				// let obj = findClosestIntersection(ray);
 
-				let normal = null;
-				let point = null;
-				let color = new Vector3(0, 0, 0); // default to black for no intersections
+				// let normal = null;
+				// let point = null;
+				// let color = new Vector3(0, 0, 0); // default to black for no intersections
 
-				if (obj !== null) {
-					averageColor.add(computeLocalLighting(obj));
-				}
+				// if (obj !== null) {
+				// 	averageColor.add(computeLocalLighting(obj));
+				// }
+				averageColor.add(getColor(ray, 1));
 			}
 
 			averageColor.multiplyScalar(1/4) //average out 4 samples

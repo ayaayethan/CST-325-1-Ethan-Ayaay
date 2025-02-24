@@ -150,9 +150,17 @@ function getColor(ray, currentDepth) {
 	let localColor = computeLocalLighting(hit);
 
 	if (currentDepth < maxDepth && hit.object.reflective) {
+		let reflectionRay = computeReflectionRay(hit, ray);
+		let reflectionColor = getColor(reflectionRay, currentDepth + 1);
+		let localWeight = 1.0 - hit.object.reflectivity;
+		let reflectionWeight = hit.object.reflectivtiy;
 
+		let finalColor = (localColor.clone().multiplyScalar(localWeight)).add(reflectionColor.clone().multiplyScalar(reflectionWeight));
+	} else {
+		let finalColor = localColor.clone();
 	}
 
+	return finalColor;
 }
 
 // -----------------------------------------------------------------------------

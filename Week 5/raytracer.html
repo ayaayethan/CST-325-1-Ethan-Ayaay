@@ -165,11 +165,13 @@ function getColor(ray, currentDepth) {
 function computeReflectionRay(hit, ray) {
 	let offset = 0.001;
 
-	let n = hit.result.normal.clone();
-	let v = ray.direction.clone().add(n.clone().multiplyScalar(offset));
+	let n = hit.result.normal.clone(); // surface normal
+	let origin = hit.result.point.clone().add(n.clone().multiplyScalar(offset)); // offset origin point to avoid self intersections
+
+	let v = ray.direction.clone();
 	let r = v.clone().subtract(n.multiplyScalar(2*(v.dot(n))));
 
-	return new Ray(v, r);
+	return new Ray(origin, r);
 }
 
 // -----------------------------------------------------------------------------
@@ -189,7 +191,6 @@ function findClosestIntersection(ray) {
 		if (curr.result.distance < closestObj.result.distance) closestObj = curr;
 	}
 	return closestObj; // { result: obj, object: obj }
-
 }
 
 // -----------------------------------------------------------------------------

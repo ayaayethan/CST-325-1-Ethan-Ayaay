@@ -3,7 +3,7 @@
  * @param normal A Vector3 object representing the normal direction of the plane
  * @param validPoint A Vector3 object representing any point that lies on the plane (you choose)
  */
-var Plane = function(normal, validPoint, color = new Vector3(1, 1, 1)) {
+var Plane = function(normal, validPoint, color = new Vector3(1, 1, 1), reflective = true, reflectivity = 0.1) {
   // sanity checks -----------
   if (!(this instanceof Plane)) {
     console.error("Plane constructor must be called with the new operator");
@@ -28,6 +28,8 @@ var Plane = function(normal, validPoint, color = new Vector3(1, 1, 1)) {
 	this.normal = normal.clone().normalize();
 	this.validPoint = validPoint;
 	this.color = color;
+	this.reflective = reflective;
+	this.reflectivity = reflectivity;
 }
 
 Plane.prototype = {

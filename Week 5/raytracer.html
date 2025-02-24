@@ -73,8 +73,9 @@ let ceiling = new Plane(new Vector3(0, -1, 0), new Vector3(0, 1, 0));
 let leftWall = new Plane(new Vector3(1, 0, 0), new Vector3(-1, 0, 0), new Vector3(1, 0, 0));
 let rightWall = new Plane(new Vector3(-1, 0, 0), new Vector3(1, 0, 0), new Vector3(0, 1, 0));
 let backWall = new Plane(new Vector3(0, 0, 1), new Vector3(0, 0, -1));
+let frontWall = new Plane(new Vector3(0, 0, -1), new Vector3(0, 0, 1));
 
-let scene = [sphere, floor, ceiling, leftWall, rightWall, backWall];
+let scene = [sphere, floor, ceiling, leftWall, rightWall, backWall, frontWall];
 
 let lightPosition = new Vector3(1, 0, 0); // Light position in the scene
 

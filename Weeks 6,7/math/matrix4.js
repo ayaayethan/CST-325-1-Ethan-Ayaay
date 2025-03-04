@@ -86,6 +86,15 @@ class Matrix4 {
     // todo
     // set the result vector values to be the result of multiplying the
     // vector v by 'this' matrix
+    let e = this.elements;
+
+    // multiply x y z and w with each row and add together
+    result.x = v.x * e[0] + v.y * e[1] + v.z * e[2] + v.w * e[3];
+    result.y = v.x * e[4] + v.y * e[5] + v.z * e[6] + v.w * e[7];
+    result.z = v.x * e[8] + v.y * e[9] + v.z * e[10] + v.w * e[11];
+    result.w = v.x * e[12] + v.y * e[13] + v.z * e[14] + v.w * e[15];
+
+
     return result;
   }
 

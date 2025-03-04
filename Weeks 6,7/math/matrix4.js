@@ -1,13 +1,13 @@
 /*
  * An "object" representing a 4x4 matrix to simplify and encapsulate matrix operations.
  *
- * This class allows us to work with matrices as distinct entities, enabling operations 
- * like multiplication, scaling, and transformations to be expressed concisely and 
- * consistently. 
- * 
- * The class assumes row-major order, meaning the elements are stored row by row in a 
+ * This class allows us to work with matrices as distinct entities, enabling operations
+ * like multiplication, scaling, and transformations to be expressed concisely and
+ * consistently.
+ *
+ * The class assumes row-major order, meaning the elements are stored row by row in a
  * one-dimensional array. For example:
- * 
+ *
  * Row 1: e[0], e[1], e[2], e[3]
  * Row 2: e[4], e[5], e[6], e[7]
  * Row 3: e[8], e[9], e[10], e[11]
@@ -58,6 +58,13 @@ class Matrix4 {
   // -------------------------------------------------------------------------
   makeIdentity() {
     // todo make this matrix be the identity matrix
+    const e = this.elements;
+
+    e[0] = 1; e[1] = 0; e[2] = 0; e[3] = 0;
+    e[4] = 0; e[5] = 1; e[6] = 0; e[7] = 0;
+    e[8] = 0; e[9] = 0; e[10] = 1; e[11] = 0;
+    e[12] = 0; e[13] = 0; e[14] = 0; e[15] = 1;
+
     return this;
   }
 
@@ -204,8 +211,8 @@ class Matrix4 {
   createMoonMatrix(currentRotationAngle, offsetFromEarth, earthTransform) {
 
     // todo - create a matrix that combines translation and rotation such that when
-    //        it is applied to a sphere starting at the origin, moves the sphere to 
-    //        orbit the earth.  The displacement from the earth is given by  
+    //        it is applied to a sphere starting at the origin, moves the sphere to
+    //        orbit the earth.  The displacement from the earth is given by
     //        "offsetFromEarth" and the current rotation around the earth (z-axis)
     //        is given by "currentRotationAngle" degrees.
 

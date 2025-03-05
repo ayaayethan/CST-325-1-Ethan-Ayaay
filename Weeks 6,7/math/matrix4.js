@@ -148,11 +148,16 @@ class Matrix4 {
   makeRotationX(degrees) {
     // todo - convert to radians
     // var radians = ...
+    let radians = degrees * (Math.PI / 180);
 
     // shortcut - use in place of this.elements
     const e = this.elements;
 
     // todo - set every element of this matrix to be a rotation around the x-axis
+    e[0] = 1; e[1] = 0; e[2] = 0; e[3] = 0;
+    e[4] = 0; e[5] = Math.cos(radians); e[6] = -Math.sin(radians); e[7] = 0;
+    e[8] = 0; e[9] = Math.sin(radians); e[10] = Math.cos(radians); e[11] = 0;
+    e[12] = 0; e[13] = 0; e[14] = 0; e[15] = 1;
 
     return this;
   }
@@ -161,9 +166,15 @@ class Matrix4 {
   makeRotationY(degrees) {
     // todo - convert to radians
     // var radians = ...
+    let radians = degrees * (Math.PI / 180);
 
     // shortcut - use in place of this.elements
     const e = this.elements;
+
+    e[0] = Math.cos(radians); e[1] = 0; e[2] = Math.sin(radians); e[3] = 0;
+    e[4] = 0; e[5] = 1; e[6] = 0; e[7] = 0;
+    e[8] = -Math.sin(radians); e[9] = 0; e[10] = Math.cos(radians); e[11] = 0;
+    e[12] = 0; e[13] = 0; e[14] = 0; e[15] = 1;
 
     // todo - set every element of this matrix to be a rotation around the y-axis
 
@@ -174,9 +185,16 @@ class Matrix4 {
   makeRotationZ(degrees) {
     // todo - convert to radians
     // var radians = ...
+    let radians = degrees * (Math.PI / 180);
 
     // shortcut - use in place of this.elements
     const e = this.elements;
+
+
+    e[0] = Math.cos(radians); e[1] = -Math.sin(radians); e[2] = 0; e[3] = 0;
+    e[4] = Math.sin(radians); e[5] = Math.cos(radians); e[6] = 0; e[7] = 0;
+    e[8] = 0; e[9] = 0; e[10] = 1; e[11] = 0;
+    e[12] = 0; e[13] = 0; e[14] = 0; e[15] = 1;
 
     // todo - set every element of this matrix to be a rotation around the z-axis
     return this;

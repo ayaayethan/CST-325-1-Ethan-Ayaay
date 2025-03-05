@@ -1,13 +1,13 @@
 /*
  * An "object" representing a 4x4 matrix to simplify and encapsulate matrix operations.
  *
- * This class allows us to work with matrices as distinct entities, enabling operations 
- * like multiplication, scaling, and transformations to be expressed concisely and 
- * consistently. 
- * 
- * The class assumes row-major order, meaning the elements are stored row by row in a 
+ * This class allows us to work with matrices as distinct entities, enabling operations
+ * like multiplication, scaling, and transformations to be expressed concisely and
+ * consistently.
+ *
+ * The class assumes row-major order, meaning the elements are stored row by row in a
  * one-dimensional array. For example:
- * 
+ *
  * Row 1: e[0], e[1], e[2], e[3]
  * Row 2: e[4], e[5], e[6], e[7]
  * Row 3: e[8], e[9], e[10], e[11]
@@ -23,16 +23,16 @@ class Matrix4 {
   // -------------------------------------------------------------------------
   clone() {
     const newMatrix = new Matrix4();
-    for (let i = 0; i < 16; ++i) {
-      newMatrix.elements[i] = this.elements[i];
+    for (let row = 0; row < 16; ++row) {
+      newMatrix.elements[row] = this.elements[row];
     }
     return newMatrix;
   }
 
   // -------------------------------------------------------------------------
   copy(m) {
-    for (let i = 0; i < 16; ++i) {
-      this.elements[i] = m.elements[i];
+    for (let row = 0; row < 16; ++row) {
+      this.elements[row] = m.elements[row];
     }
 
     return this;
@@ -58,13 +58,20 @@ class Matrix4 {
   // -------------------------------------------------------------------------
   makeIdentity() {
     // todo make this matrix be the identity matrix
+    const e = this.elements;
+
+    e[0] = 1; e[1] = 0; e[2] = 0; e[3] = 0;
+    e[4] = 0; e[5] = 1; e[6] = 0; e[7] = 0;
+    e[8] = 0; e[9] = 0; e[10] = 1; e[11] = 0;
+    e[12] = 0; e[13] = 0; e[14] = 0; e[15] = 1;
+
     return this;
   }
 
   // -------------------------------------------------------------------------
   multiplyScalar(s) {
-    for (let i = 0; i < 16; ++i) {
-      this.elements[i] = this.elements[i] * s;
+    for (let row = 0; row < 16; ++row) {
+      this.elements[row] = this.elements[row] * s;
     }
   }
 
@@ -79,6 +86,15 @@ class Matrix4 {
     // todo
     // set the result vector values to be the result of multiplying the
     // vector v by 'this' matrix
+    let e = this.elements;
+
+    // multiply x y z and w with each row and add together
+    result.x = v.x * e[0] + v.y * e[1] + v.z * e[2] + v.w * e[3];
+    result.y = v.x * e[4] + v.y * e[5] + v.z * e[6] + v.w * e[7];
+    result.z = v.x * e[8] + v.y * e[9] + v.z * e[10] + v.w * e[11];
+    result.w = v.x * e[12] + v.y * e[13] + v.z * e[14] + v.w * e[15];
+
+
     return result;
   }
 
@@ -90,6 +106,22 @@ class Matrix4 {
     }
 
     // todo - multiply 'this' * rightSideMatrix
+    let left = this.elements;
+    let right = rightSideMatrix.elements;
+
+    let result = new Float32Array(16);
+
+    for (let row = 0; row < 4; row++) {
+      for (let col = 0; col < 4; col++) {
+        result[row * 4 + col] = // row * 4 + col gives current index: 0 * 4 + 2 = row 0, col 2 = idx: 2
+        right[col] * left[row * 4] +
+        right[col + 4] * left[row * 4 + 1] +    // multiply each column on the right matrix with
+        right[col + 8] * left[row * 4 + 2] +    // each row in the left matrix. add values together
+        right[col + 12] * left[row * 4 + 3];
+      }
+    }
+
+    this.set(...result);
     return this;
   }
 
@@ -102,6 +134,13 @@ class Matrix4 {
   // -------------------------------------------------------------------------
   makeScale(x, y, z) {
     // todo make this matrix into a pure scale matrix based on (x, y, z)
+    let e = this.elements;
+
+    e[0] = x; e[1] = 0; e[2] = 0; e[3] = 0;
+    e[4] = 0; e[5] = y; e[6] = 0; e[7] = 0;
+    e[8] = 0; e[9] = 0; e[10] = z; e[11] = 0;
+    e[12] = 0; e[13] = 0; e[14] = 0; e[15] = 1;
+
     return this;
   }
 
@@ -109,11 +148,16 @@ class Matrix4 {
   makeRotationX(degrees) {
     // todo - convert to radians
     // var radians = ...
+    let radians = degrees * (Math.PI / 180);
 
     // shortcut - use in place of this.elements
     const e = this.elements;
 
     // todo - set every element of this matrix to be a rotation around the x-axis
+    e[0] = 1; e[1] = 0; e[2] = 0; e[3] = 0;
+    e[4] = 0; e[5] = Math.cos(radians); e[6] = -Math.sin(radians); e[7] = 0;
+    e[8] = 0; e[9] = Math.sin(radians); e[10] = Math.cos(radians); e[11] = 0;
+    e[12] = 0; e[13] = 0; e[14] = 0; e[15] = 1;
 
     return this;
   }
@@ -122,9 +166,15 @@ class Matrix4 {
   makeRotationY(degrees) {
     // todo - convert to radians
     // var radians = ...
+    let radians = degrees * (Math.PI / 180);
 
     // shortcut - use in place of this.elements
     const e = this.elements;
+
+    e[0] = Math.cos(radians); e[1] = 0; e[2] = Math.sin(radians); e[3] = 0;
+    e[4] = 0; e[5] = 1; e[6] = 0; e[7] = 0;
+    e[8] = -Math.sin(radians); e[9] = 0; e[10] = Math.cos(radians); e[11] = 0;
+    e[12] = 0; e[13] = 0; e[14] = 0; e[15] = 1;
 
     // todo - set every element of this matrix to be a rotation around the y-axis
 
@@ -135,9 +185,16 @@ class Matrix4 {
   makeRotationZ(degrees) {
     // todo - convert to radians
     // var radians = ...
+    let radians = degrees * (Math.PI / 180);
 
     // shortcut - use in place of this.elements
     const e = this.elements;
+
+
+    e[0] = Math.cos(radians); e[1] = -Math.sin(radians); e[2] = 0; e[3] = 0;
+    e[4] = Math.sin(radians); e[5] = Math.cos(radians); e[6] = 0; e[7] = 0;
+    e[8] = 0; e[9] = 0; e[10] = 1; e[11] = 0;
+    e[12] = 0; e[13] = 0; e[14] = 0; e[15] = 1;
 
     // todo - set every element of this matrix to be a rotation around the z-axis
     return this;
@@ -163,7 +220,7 @@ class Matrix4 {
     // todo - convert fovy to radians
     // var fovyRads = ...
 
-    // todo -compute t (top) and r (right)
+    // todo -compute t (top) and right (right)
 
     // shortcut - use in place of this.elements
     const e = this.elements;
@@ -204,8 +261,8 @@ class Matrix4 {
   createMoonMatrix(currentRotationAngle, offsetFromEarth, earthTransform) {
 
     // todo - create a matrix that combines translation and rotation such that when
-    //        it is applied to a sphere starting at the origin, moves the sphere to 
-    //        orbit the earth.  The displacement from the earth is given by  
+    //        it is applied to a sphere starting at the origin, moves the sphere to
+    //        orbit the earth.  The displacement from the earth is given by
     //        "offsetFromEarth" and the current rotation around the earth (z-axis)
     //        is given by "currentRotationAngle" degrees.
 

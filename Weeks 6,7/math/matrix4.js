@@ -134,6 +134,13 @@ class Matrix4 {
   // -------------------------------------------------------------------------
   makeScale(x, y, z) {
     // todo make this matrix into a pure scale matrix based on (x, y, z)
+    let e = this.elements;
+
+    e[0] = x; e[1] = 0; e[2] = 0; e[3] = 0;
+    e[4] = 0; e[5] = y; e[6] = 0; e[7] = 0;
+    e[8] = 0; e[9] = 0; e[10] = z; e[11] = 0;
+    e[12] = 0; e[13] = 0; e[14] = 0; e[15] = 1;
+
     return this;
   }
 

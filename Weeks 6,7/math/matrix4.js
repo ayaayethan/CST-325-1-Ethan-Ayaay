@@ -23,16 +23,16 @@ class Matrix4 {
   // -------------------------------------------------------------------------
   clone() {
     const newMatrix = new Matrix4();
-    for (let i = 0; i < 16; ++i) {
-      newMatrix.elements[i] = this.elements[i];
+    for (let row = 0; row < 16; ++row) {
+      newMatrix.elements[row] = this.elements[row];
     }
     return newMatrix;
   }
 
   // -------------------------------------------------------------------------
   copy(m) {
-    for (let i = 0; i < 16; ++i) {
-      this.elements[i] = m.elements[i];
+    for (let row = 0; row < 16; ++row) {
+      this.elements[row] = m.elements[row];
     }
 
     return this;
@@ -70,8 +70,8 @@ class Matrix4 {
 
   // -------------------------------------------------------------------------
   multiplyScalar(s) {
-    for (let i = 0; i < 16; ++i) {
-      this.elements[i] = this.elements[i] * s;
+    for (let row = 0; row < 16; ++row) {
+      this.elements[row] = this.elements[row] * s;
     }
   }
 
@@ -106,46 +106,22 @@ class Matrix4 {
     }
 
     // todo - multiply 'this' * rightSideMatrix
-    let l = this.elements;
-    let r = rightSideMatrix.elements;
+    let left = this.elements;
+    let right = rightSideMatrix.elements;
 
-    /*
-    * Row 1: e[0], e[1], e[2], e[3]
-    * Row 2: e[4], e[5], e[6], e[7]
-    * Row 3: e[8], e[9], e[10], e[11]
-    * Row 4: e[12], e[13], e[14], e[15]
-    */
+    let result = new Float32Array(16);
 
-    // first column
-    let x1 = r[0] * l[0] + r[4] * l[1] + r[8] * l[2] + r[12] * l[3];
-    let y1 = r[0] * l[4] + r[4] * l[5] + r[8] * l[6] + r[12] * l[7];
-    let z1 = r[0] * l[8] + r[4] * l[9] + r[8] * l[10] + r[12] * l[11];
-    let w1 = r[0] * l[12] + r[4] * l[13] + r[8] * l[14] + r[12] * l[15];
+    for (let row = 0; row < 4; row++) {
+      for (let col = 0; col < 4; col++) {
+        result[row * 4 + col] = // row * 4 + col gives current index: 0 * 4 + 2 = row 0, col 2 = idx: 2
+        right[col] * left[row * 4] +
+        right[col + 4] * left[row * 4 + 1] +    // multiply each column on the right matrix with
+        right[col + 8] * left[row * 4 + 2] +    // each row in the left matrix. add values together
+        right[col + 12] * left[row * 4 + 3];
+      }
+    }
 
-    // second column
-    let x2 = r[1] * l[0] + r[5] * l[1] + r[9] * l[2] + r[13] * l[3];
-    let y2 = r[1] * l[4] + r[5] * l[5] + r[9] * l[6] + r[13] * l[7];
-    let z2 = r[1] * l[8] + r[5] * l[9] + r[9] * l[10] + r[13] * l[11];
-    let w2 = r[1] * l[12] + r[5] * l[13] + r[9] * l[14] + r[13] * l[15];
-
-    // third column
-    let x3 = r[2] * l[0] + r[6] * l[1] + r[10] * l[2] + r[14] * l[3];
-    let y3 = r[2] * l[4] + r[6] * l[5] + r[10] * l[6] + r[14] * l[7];
-    let z3 = r[2] * l[8] + r[6] * l[9] + r[10] * l[10] + r[14] * l[11];
-    let w3 = r[2] * l[12] + r[6] * l[13] + r[10] * l[14] + r[14] * l[15];
-
-    //fourth column
-    let x4 = r[3] * l[0] + r[7] * l[1] + r[11] * l[2] + r[15] * l[3];
-    let y4 = r[3] * l[4] + r[7] * l[5] + r[11] * l[6] + r[15] * l[7];
-    let z4 = r[3] * l[8] + r[7] * l[9] + r[11] * l[10] + r[15] * l[11];
-    let w4 = r[3] * l[12] + r[7] * l[13] + r[11] * l[14] + r[15] * l[15];
-
-    // assign all values to left matrix
-    l[0] = x1; l[1] = x2; l[2] = x3; l[3] = x4;
-    l[4] = y1; l[5] = y2; l[6] = y3; l[7] = y4;
-    l[8] = z1; l[9] = z2; l[10] = z3; l[11] = z4;
-    l[12] = w1; l[13] = w2; l[14] = w3; l[15] = w4;
-
+    this.set(...result);
     return this;
   }
 
@@ -219,7 +195,7 @@ class Matrix4 {
     // todo - convert fovy to radians
     // var fovyRads = ...
 
-    // todo -compute t (top) and r (right)
+    // todo -compute t (top) and right (right)
 
     // shortcut - use in place of this.elements
     const e = this.elements;

@@ -205,13 +205,34 @@ class Matrix4 {
     // todo - wipe out the existing matrix and make it a pure translation
     //      - If arg1 is a Vector3 or Vector4, use its components and ignore
     //        arg2 and arg3. O.W., treat arg1 as x, arg2 as y, and arg3 as z
+    let e = this.elements;
+    let x = 0;
+    let y = 0;
+    let z = 0;
+    let w = 1;
+
     if (arg1 instanceof Vector4) {
-      //...
+      x = arg1.x;
+      y = arg1.y;
+      z = arg1.z;
+      w = arg1.w;
     } else if (arg1 instanceof Vector3) {
-      //...
+      x = arg1.x;
+      y = arg1.y;
+      z = arg1.z;
+      w = 1;
     } else {
-      //...
+      x = arg1;
+      y = arg2;
+      z = arg3;
+      w = 1;
     }
+
+    e[0] = 1; e[1] = 0; e[2] = 0; e[3] = x;
+    e[4] = 0; e[5] = 1; e[6] = 0; e[7] = y;
+    e[8] = 0; e[9] = 0; e[10] = 1; e[11] = z;
+    e[12] = 0; e[13] = 0; e[14] = 0; e[15] = w;
+
     return this;
   }
 

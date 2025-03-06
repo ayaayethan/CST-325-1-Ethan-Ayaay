@@ -205,13 +205,34 @@ class Matrix4 {
     // todo - wipe out the existing matrix and make it a pure translation
     //      - If arg1 is a Vector3 or Vector4, use its components and ignore
     //        arg2 and arg3. O.W., treat arg1 as x, arg2 as y, and arg3 as z
+    let e = this.elements;
+    let x = 0;
+    let y = 0;
+    let z = 0;
+    let w = 1;
+
     if (arg1 instanceof Vector4) {
-      //...
+      x = arg1.x;
+      y = arg1.y;
+      z = arg1.z;
+      w = arg1.w;
     } else if (arg1 instanceof Vector3) {
-      //...
+      x = arg1.x;
+      y = arg1.y;
+      z = arg1.z;
+      w = 1;
     } else {
-      //...
+      x = arg1;
+      y = arg2;
+      z = arg3;
+      w = 1;
     }
+
+    e[0] = 1; e[1] = 0; e[2] = 0; e[3] = x;
+    e[4] = 0; e[5] = 1; e[6] = 0; e[7] = y;
+    e[8] = 0; e[9] = 0; e[10] = 1; e[11] = z;
+    e[12] = 0; e[13] = 0; e[14] = 0; e[15] = w;
+
     return this;
   }
 
@@ -219,13 +240,20 @@ class Matrix4 {
   makePerspective(fovy, aspect, near, far) {
     // todo - convert fovy to radians
     // var fovyRads = ...
+    let fovyRads = fovy * (Math.PI/180);
 
     // todo -compute t (top) and right (right)
+    let top = near * Math.tan(fovyRads / 2);
+    let right = top * aspect;
 
     // shortcut - use in place of this.elements
     const e = this.elements;
 
     // todo - set every element to the appropriate value
+    e[0] = near/right; e[1] = 0; e[2] = 0; e[3] = 0;
+    e[4] = 0; e[5] = near/top; e[6] = 0; e[7] = 0;
+    e[8] = 0; e[9] = 0; e[10] = -(far+near)/(far-near); e[11] = -(2*near*far)/(far-near);
+    e[12] = 0; e[13] = 0; e[14] = -1; e[15] = 0;
 
     return this;
   }
@@ -236,6 +264,10 @@ class Matrix4 {
     const e = this.elements;
 
     // todo - set every element to the appropriate value
+    e[0] = 2/(right - left); e[1] = 0; e[2] = 0; e[3] = -(right + left)/(right - left);
+    e[4] = 0; e[5] = 2/(top - bottom); e[6] = 0; e[7] = -(top + bottom)/(top - bottom);
+    e[8] = 0; e[9] = 0; e[10] = - 2/(far - near); e[11] = -(far + near)/(far - near);
+    e[12] = 0; e[13] = 0; e[14] = 0; e[15] = 1;
 
     return this;
   }
@@ -249,15 +281,14 @@ class Matrix4 {
     //        that TRANSFORMATIONS take place in the following order: 1) scale,
     //        2) rotation, and 3) translation. The values of translation, rotation,
     //        and scale should NOT be modified.
-
     const trsMatrix = new Matrix4();
-    return trsMatrix;
+    return trsMatrix.multiply(translation).multiply(rotation).multiply(scale);
   }
 
   // -------------------------------------------------------------------------
-  // @currentRotationAngle - the angle of rotation around the earth
-  // @offsetFromEarth - the relative displacement from the earth
-  // @earthTransform - the transformation used to apply to the earth
+  // @currentRotationAngle - the angle of rotation around the earth Angle
+  // @offsetFromEarth - the relative displacement from the earth Vector4
+  // @earthTransform - the transformation used to apply to the earth Matrix4
   createMoonMatrix(currentRotationAngle, offsetFromEarth, earthTransform) {
 
     // todo - create a matrix that combines translation and rotation such that when
@@ -268,11 +299,12 @@ class Matrix4 {
 
     // Note: Do NOT change earthTransform but do use it, it already has the rotation and translation for the earth
 
-    const moonMatrix = new Matrix4();
-
     // todo - combine all necessary matrices necessary to achieve the desired effect
+    const moonMatrix = new Matrix4();
+    const rotation  = new Matrix4().makeRotationZ(currentRotationAngle);
+    const offset = new Matrix4().makeTranslation(offsetFromEarth);
 
-    return moonMatrix;
+    return moonMatrix.multiply(earthTransform).multiply(rotation).multiply(offset);
   }
 
   // -------------------------------------------------------------------------

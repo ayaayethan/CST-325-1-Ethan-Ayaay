@@ -282,14 +282,13 @@ class Matrix4 {
     //        2) rotation, and 3) translation. The values of translation, rotation,
     //        and scale should NOT be modified.
     const trsMatrix = new Matrix4();
-    trsMatrix.multiply(translation).multiply(rotation).multiply(scale);
-    return trsMatrix;
+    return trsMatrix.multiply(translation).multiply(rotation).multiply(scale);
   }
 
   // -------------------------------------------------------------------------
-  // @currentRotationAngle - the angle of rotation around the earth
-  // @offsetFromEarth - the relative displacement from the earth
-  // @earthTransform - the transformation used to apply to the earth
+  // @currentRotationAngle - the angle of rotation around the earth Angle
+  // @offsetFromEarth - the relative displacement from the earth Vector4
+  // @earthTransform - the transformation used to apply to the earth Matrix4
   createMoonMatrix(currentRotationAngle, offsetFromEarth, earthTransform) {
 
     // todo - create a matrix that combines translation and rotation such that when
@@ -300,11 +299,12 @@ class Matrix4 {
 
     // Note: Do NOT change earthTransform but do use it, it already has the rotation and translation for the earth
 
-    const moonMatrix = new Matrix4();
-
     // todo - combine all necessary matrices necessary to achieve the desired effect
+    const moonMatrix = new Matrix4();
+    const rotation  = new Matrix4().makeRotationZ(currentRotationAngle);
+    const offset = new Matrix4().makeTranslation(offsetFromEarth);
 
-    return moonMatrix;
+    return moonMatrix.multiply(earthTransform).multiply(rotation).multiply(offset);
   }
 
   // -------------------------------------------------------------------------

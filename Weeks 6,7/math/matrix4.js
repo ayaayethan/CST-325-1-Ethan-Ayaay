@@ -281,8 +281,8 @@ class Matrix4 {
     //        that TRANSFORMATIONS take place in the following order: 1) scale,
     //        2) rotation, and 3) translation. The values of translation, rotation,
     //        and scale should NOT be modified.
-
     const trsMatrix = new Matrix4();
+    trsMatrix.multiply(translation).multiply(rotation).multiply(scale);
     return trsMatrix;
   }
 

@@ -240,13 +240,20 @@ class Matrix4 {
   makePerspective(fovy, aspect, near, far) {
     // todo - convert fovy to radians
     // var fovyRads = ...
+    let fovyRads = fovy * (Math.PI/180);
 
     // todo -compute t (top) and right (right)
+    let top = near * Math.tan(fovyRads / 2);
+    let right = top * aspect;
 
     // shortcut - use in place of this.elements
     const e = this.elements;
 
     // todo - set every element to the appropriate value
+    e[0] = near/right; e[1] = 0; e[2] = 0; e[3] = 0;
+    e[4] = 0; e[5] = near/top; e[6] = 0; e[7] = 0;
+    e[8] = 0; e[9] = 0; e[10] = -(far+near)/(far-near); e[11] = -(2*near*far)/(far-near);
+    e[12] = 0; e[13] = 0; e[14] = -1; e[15] = 0;
 
     return this;
   }
@@ -257,6 +264,10 @@ class Matrix4 {
     const e = this.elements;
 
     // todo - set every element to the appropriate value
+    e[0] = 2/(right - left); e[1] = 0; e[2] = 0; e[3] = -(right + left)/(right - left);
+    e[4] = 0; e[5] = 2/(top - bottom); e[6] = 0; e[7] = -(top + bottom)/(top - bottom);
+    e[8] = 0; e[9] = 0; e[10] = -2/(far - near); e[11] = -(front + near)/(front - near);
+    e[12] = 0; e[13] = 0; e[14] = 0; e[15] = 1;
 
     return this;
   }

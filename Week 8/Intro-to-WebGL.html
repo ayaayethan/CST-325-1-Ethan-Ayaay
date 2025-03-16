@@ -82,7 +82,7 @@
 
 			// todo #3
 			// uncomment when directed by the guide
-			// createShaders();
+			createShaders();
 
 			createTriangleGeometry();
 
@@ -117,10 +117,13 @@
 		function createShaders() {
 			// todo #3
 			// Get the objects representing individual shaders
-			const vertexShaderText = document.getElementById(/* todo #3 - choose correct id*/).textContent;
+			const vertexShaderText = document.getElementById("shader-vs").textContent;
 
 			// todo #3
-			const fragmentShaderText = document.getElementById(/* todo #3 - choose the correct id*/).textContent;
+			const fragmentShaderText = document.getElementById("shader-fs").textContent;
+
+			// console.log(vertexShaderText);
+			// console.log(fragmentShaderText);
 
 			// todo #4 - uncomment when directed
 			// const vertexShader = createCompiledShader(gl, vertexShaderText, gl.VERTEX_SHADER);

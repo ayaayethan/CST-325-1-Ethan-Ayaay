@@ -131,17 +131,14 @@
 			// todo #4 - uncomment when directed
 			const fragmentShader = createCompiledShader(gl, fragmentShaderText, gl.FRAGMENT_SHADER);
 
-			// todo #5 - delete the "return" line below when instructed by the guide
-			return;
-
 			// todo #5
 			// Create an empty gl "program" which will be composed of compiled shaders
 			shaderProgram = gl.createProgram();
-			gl.attachShader(shaderProgram, /* todo #5 - arg2*/);
-			gl.attachShader(shaderProgram, /* todo #5 - arg2*/);
+			gl.attachShader(shaderProgram, vertexShader);
+			gl.attachShader(shaderProgram, fragmentShader);
 
 			// Tell gl it's ready to go, link it
-			gl.linkProgram(/* todo #5 - arg1*/);
+			gl.linkProgram(shaderProgram);
 			if (!gl.getProgramParameter(shaderProgram, gl.LINK_STATUS)) {
 				alert("Could not initialise shaders");
 			}
@@ -267,8 +264,8 @@
 			gl.clearColor(0.707, 0.707, 1, 1.0);
 			gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-			// renderTriangle(0);
-			// renderLines();
+			renderTriangle(0);
+			renderLines();
 		}
 
 		// -------------------------------------------------------------------------

@@ -11,6 +11,7 @@
 	<script id="shader-vs" type="x-shader/x-vertex">
     attribute vec3 aVertexPosition;
     // todo #8
+		attribute vec3 aVertexColor;
 
     uniform mat4 uWorldMatrix;
     uniform mat4 uViewMatrix;
@@ -26,8 +27,8 @@
             vec4(aVertexPosition, 1.0); // treat the vertex as a point, multiply right to left
 
         // todo #8
-        vColor = vec3(0.0, 0.0, 0.0);
-    }
+        vColor = vec3(aVertexColor);
+		}
 </script>
 
 	<!-- fragment shader - Pixel color is determined here -->
@@ -154,6 +155,9 @@
 
 			// todo #9
 			// Get a reference to the color attribute variable in the vertex shader and enable it
+			shaderProgram.vertexColorAttribute = gl.getAttribLocation(shaderProgram, "aVertexColor");
+			gl.enableVertexAttribArray(shaderProgram.vertexColorAttribute);
+
 
 			shaderProgram.worldMatrixUniform = gl.getUniformLocation(shaderProgram, "uWorldMatrix");
 			shaderProgram.viewMatrixUniform = gl.getUniformLocation(shaderProgram, "uViewMatrix");
@@ -201,12 +205,26 @@
 			triangleGeometry.bufferItemCount = 3;
 
 			// todo #7
+
 			// 1. create color buffer
+			let colorBuffer = gl.createBuffer();
 			// 2. bind color buffer
+			gl.bindBuffer(gl.ARRAY_BUFFER, colorBuffer);
+
 			// 3. create color array
+			let colors = [
+				1.0, 0.0, 0.0, // red
+				0.0, 1.0, 0.0, // green
+				0.0, 0.0, 1.0  // blue
+			]
+
 			// 4. "buffer" color data
+			gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(colors), gl.STATIC_DRAW);
+
 			// 5. store a reference to the color buffer on the triangleGeometry object
 			//    triangleGeometry.colorBuffer = ??;
+			triangleGeometry.colorBuffer = colorBuffer;
+
 		}
 
 		// -------------------------------------------------------------------------
@@ -252,8 +270,9 @@
 		}
 
 		// -------------------------------------------------------------------------
-		function updateAndRender() {
+		function updateAndRender(timeElapsed) {
 			requestAnimationFrame(updateAndRender);
+			let seconds = timeElapsed * 0.001;
 
 			// todo #2
 			// specify what portion of the canvas we want to draw to (all of it, full width and height)
@@ -264,7 +283,7 @@
 			gl.clearColor(0.707, 0.707, 1, 1.0);
 			gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-			renderTriangle(0);
+			renderTriangle(seconds);
 			renderLines();
 		}
 
@@ -281,6 +300,18 @@
 			// 2. reset the "view matrix" to identity
 			// 3. set the projection matrix using values from online guide
 
+			triangleGeometry.worldMatrix.makeIdentity(); // set worldMatrix to identity
+
+			let rotation = new Matrix4().makeRotationY(degrees); // create a rotation matrix based on degrees
+			let offset = new Matrix4().makeTranslation(0, 0, -7); // world marix translation
+
+			triangleGeometry.worldMatrix.multiply(offset).multiply(rotation); // multiply translations
+
+
+
+			// set perspective
+			projectionMatrix.makePerspective(45, gl.canvasWidth/gl.canvasHeight, 0.1, 1000);
+
 			gl.bindBuffer(gl.ARRAY_BUFFER, triangleGeometry.positionBuffer);
 			gl.vertexAttribPointer(
 				triangleGeometry.shaderProgram.vertexPositionAttribute,
@@ -292,6 +323,15 @@
 			);
 
 			// todo #10 - map the color buffer similar to the position buffer above
+			gl.bindBuffer(gl.ARRAY_BUFFER, triangleGeometry.colorBuffer);
+			gl.vertexAttribPointer(
+				triangleGeometry.shaderProgram.vertexColorAttribute,
+				3,
+				gl.FLOAT,
+				gl.FALSE,
+				0,
+				0
+			)
 
 			// Send our matrices to the shader
 			gl.uniformMatrix4fv(shaderProgram.worldMatrixUniform, false, triangleGeometry.worldMatrix.clone().transpose().elements);

@@ -126,10 +126,10 @@
 			// console.log(fragmentShaderText);
 
 			// todo #4 - uncomment when directed
-			// const vertexShader = createCompiledShader(gl, vertexShaderText, gl.VERTEX_SHADER);
+			const vertexShader = createCompiledShader(gl, vertexShaderText, gl.VERTEX_SHADER);
 
 			// todo #4 - uncomment when directed
-			// const fragmentShader = createCompiledShader(gl, fragmentShaderText, gl.FRAGMENT_SHADER);
+			const fragmentShader = createCompiledShader(gl, fragmentShaderText, gl.FRAGMENT_SHADER);
 
 			// todo #5 - delete the "return" line below when instructed by the guide
 			return;
@@ -168,8 +168,8 @@
 			const shader = gl.createShader(shaderType);
 
 			// todo #4 - uncomment this when ready to implement
-			// gl.shaderSource(/* todo argument 1*/, /* todo argument 2*/);
-			// gl.compileShader(/* todo argument 1*/);
+			gl.shaderSource(shader, shaderText);
+			gl.compileShader(shader);
 
 			if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
 				alert(gl.getShaderInfoLog(shader));

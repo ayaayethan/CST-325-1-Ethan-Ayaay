@@ -270,8 +270,9 @@
 		}
 
 		// -------------------------------------------------------------------------
-		function updateAndRender() {
+		function updateAndRender(timeElapsed) {
 			requestAnimationFrame(updateAndRender);
+			let seconds = timeElapsed * 0.001;
 
 			// todo #2
 			// specify what portion of the canvas we want to draw to (all of it, full width and height)
@@ -282,7 +283,7 @@
 			gl.clearColor(0.707, 0.707, 1, 1.0);
 			gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-			renderTriangle(0);
+			renderTriangle(seconds);
 			renderLines();
 		}
 
@@ -300,7 +301,13 @@
 			// 3. set the projection matrix using values from online guide
 
 			triangleGeometry.worldMatrix.makeIdentity(); // set worldMatrix to identity
-			triangleGeometry.worldMatrix.makeTranslation(0, 0, -7); // translate worldMatrix -7 in z-axis
+
+			let rotation = new Matrix4().makeRotationY(degrees); // create a rotation matrix based on degrees
+			let offset = new Matrix4().makeTranslation(0, 0, -7); // world marix translation
+
+			triangleGeometry.worldMatrix.multiply(offset).multiply(rotation); // multiply translations
+
+
 
 			// set perspective
 			projectionMatrix.makePerspective(45, gl.canvasWidth/gl.canvasHeight, 0.1, 1000);

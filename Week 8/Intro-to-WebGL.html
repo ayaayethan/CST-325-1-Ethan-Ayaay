@@ -11,12 +11,14 @@
 	<script id="shader-vs" type="x-shader/x-vertex">
     attribute vec3 aVertexPosition;
     // todo #8
+		attribute vec3 aVertexColor;
 
     uniform mat4 uWorldMatrix;
     uniform mat4 uViewMatrix;
     uniform mat4 uProjectionMatrix;
 
     varying vec3 vColor;
+		aVertexColor = vColor;
 
     void main(void) {
         gl_Position =

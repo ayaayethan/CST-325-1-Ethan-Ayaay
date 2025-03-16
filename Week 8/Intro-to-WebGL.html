@@ -281,6 +281,12 @@
 			// 2. reset the "view matrix" to identity
 			// 3. set the projection matrix using values from online guide
 
+			triangleGeometry.worldMatrix.makeIdentity(); // set worldMatrix to identity
+			triangleGeometry.worldMatrix.makeTranslation(0, 0, -7); // translate worldMatrix -7 in z-axis
+
+			// set perspective
+			projectionMatrix.makePerspective(45, gl.canvasWidth/gl.canvasHeight, 0.1, 1000);
+
 			gl.bindBuffer(gl.ARRAY_BUFFER, triangleGeometry.positionBuffer);
 			gl.vertexAttribPointer(
 				triangleGeometry.shaderProgram.vertexPositionAttribute,

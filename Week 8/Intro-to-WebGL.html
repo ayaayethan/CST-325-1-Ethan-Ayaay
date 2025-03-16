@@ -201,12 +201,26 @@
 			triangleGeometry.bufferItemCount = 3;
 
 			// todo #7
+
 			// 1. create color buffer
+			let colorBuffer = gl.createBuffer();
 			// 2. bind color buffer
+			gl.bindBuffer(gl.ARRAY_BUFFER, colorBuffer);
+
 			// 3. create color array
+			let colors = [
+				1.0, 0.0, 0.0, // red
+				0.0, 1.0, 0.0, // green
+				0.0, 0.0, 1.0  // blue
+			]
+
 			// 4. "buffer" color data
+			gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(colors), gl.STATIC_DRAW);
+
 			// 5. store a reference to the color buffer on the triangleGeometry object
 			//    triangleGeometry.colorBuffer = ??;
+			triangleGeometry.colorBuffer = colorBuffer;
+
 		}
 
 		// -------------------------------------------------------------------------

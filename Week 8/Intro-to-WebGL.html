@@ -37,8 +37,11 @@
 
     varying vec3 vColor;
 
+		uniform float uTime;
+
     void main(void) {
-        gl_FragColor = vec4(vColor, 1.0);
+				vec3 newColor = fract(vColor + uTime); // add vColor with uTime
+        gl_FragColor = vec4(newColor, 1.0);
     }
 </script>
 
@@ -273,7 +276,11 @@
 
 			const lineColors = [];
 			for (let i = 0; i < linePositions.length / 3; ++i) {
-				lineColors.push.apply(lineColors, [0, 0, 0]);
+				// get random rgb values 0 to 1 inclusive
+				let r = Math.floor(Math.random() * 2);
+				let g = Math.floor(Math.random() * 2);
+				let b = Math.floor(Math.random() * 2);
+				lineColors.push.apply(lineColors, [r, g, b]);
 			}
 
 			gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(lineColors), gl.STATIC_DRAW);
@@ -396,6 +403,9 @@
 
 			// --------------------------------------------
 			// below is done for you, uncomment when ready
+
+			// get uniform location for uTime
+			shaderProgram.timeUniform = gl.getUniformLocation(shaderProgram, "uTime");
 
 			// todo - you will need to calculate the time elapsed since the start of the program
 			//        and set up the uniform (like other uniforms) or the value below will never change

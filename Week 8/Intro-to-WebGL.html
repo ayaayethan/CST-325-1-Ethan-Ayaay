@@ -88,7 +88,7 @@
 			createTriangleGeometry();
 
 			// uncomment when directed by the guide
-			// createLineGridGeometry();
+			createLineGridGeometry();
 
 			if (gl) {
 				updateAndRender();
@@ -108,6 +108,8 @@
 				gl.canvasWidth = canvas.width;
 				gl.canvasHeight = canvas.height;
 			} catch (e) { }
+
+			gl.enable(gl.DEPTH_TEST);
 
 			if (!gl) {
 				alert("Could not initialise WebGL, sorry :-(");
@@ -243,13 +245,25 @@
 			// specify the horizontal lines
 			for (let i = -10; i <= 10; ++i) {
 				// add position for line start point (x value should be i)
+				linePositions.push(i);
+				linePositions.push(-1);
+				linePositions.push(-10);
 				// add position for line end point (x value should be i)
+				linePositions.push(i);
+				linePositions.push(-1);
+				linePositions.push(10);
 			}
 
 			// specify the lateral lines
 			for (let i = -10; i <= 10; ++i) {
 				// add position for line start point (z value should be i)
+				linePositions.push(-10);
+				linePositions.push(-1);
+				linePositions.push(i);
 				// add position for line end point (z value should be i)
+				linePositions.push(10);
+				linePositions.push(-1);
+				linePositions.push(i);
 			}
 
 			gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(linePositions), gl.STATIC_DRAW);
@@ -272,7 +286,7 @@
 		// -------------------------------------------------------------------------
 		function updateAndRender(timeElapsed) {
 			requestAnimationFrame(updateAndRender);
-			let seconds = timeElapsed * 0.001;
+			time.secondsElapsedSinceStart = timeElapsed * 0.001;
 
 			// todo #2
 			// specify what portion of the canvas we want to draw to (all of it, full width and height)
@@ -283,7 +297,7 @@
 			gl.clearColor(0.707, 0.707, 1, 1.0);
 			gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-			renderTriangle(seconds);
+			renderTriangle(time.secondsElapsedSinceStart);
 			renderLines();
 		}
 
@@ -306,8 +320,6 @@
 			let offset = new Matrix4().makeTranslation(0, 0, -7); // world marix translation
 
 			triangleGeometry.worldMatrix.multiply(offset).multiply(rotation); // multiply translations
-
-
 
 			// set perspective
 			projectionMatrix.makePerspective(45, gl.canvasWidth/gl.canvasHeight, 0.1, 1000);
@@ -346,21 +358,50 @@
 			// todo #12
 
 			// todo update the triangle geometry world matrix here (used to place the triangle into world space)
+			triangleGeometry.worldMatrix.multiply(lineGridGeometry.worldMatrix);
+
 			// todo set view matrix to identity
+			viewMatrix.makeIdentity();
+
 			// todo set the projection matrix using values from online guide
+			projectionMatrix.makePerspective(45, gl.canvasWidth/gl.canvasHeight, 0.1, 1000);
 
 			// todo bind and map(gl.vertexAttribPointer) the buffers
+			gl.bindBuffer(gl.ARRAY_BUFFER, lineGridGeometry.positionBuffer);
+			gl.vertexAttribPointer(
+				lineGridGeometry.shaderProgram.vertexPositionAttribute,
+				3,
+				gl.FLOAT,
+				gl.FALSE,
+				0,
+				0
+			)
+
+			// bind color
+			gl.bindBuffer(gl.ARRAY_BUFFER, lineGridGeometry.colorBuffer);
+			gl.vertexAttribPointer(
+				lineGridGeometry.shaderProgram.vertexColorAttribute,
+				3,
+				gl.FLOAT,
+				gl.FALSE,
+				0,
+				0
+			)
 
 			// todo - send matrices to shader
+			gl.uniformMatrix4fv(shaderProgram.worldMatrixUniform, false, lineGridGeometry.worldMatrix.clone().transpose().elements);
+			gl.uniformMatrix4fv(shaderProgram.viewMatrixUniform, false, viewMatrix.clone().transpose().elements);
+			gl.uniformMatrix4fv(shaderProgram.projectionMatrixUniform, false, projectionMatrix.clone().transpose().elements);
+
 
 			// --------------------------------------------
 			// below is done for you, uncomment when ready
 
 			// todo - you will need to calculate the time elapsed since the start of the program
 			//        and set up the uniform (like other uniforms) or the value below will never change
-			// gl.uniform1f(shaderProgram.timeUniform, time.secondsElapsedSinceStart);
+			gl.uniform1f(shaderProgram.timeUniform, time.secondsElapsedSinceStart);
 
-			// gl.drawArrays(gl.LINES, 0, lineGridGeometry.bufferItemCount);
+			gl.drawArrays(gl.LINES, 0, lineGridGeometry.bufferItemCount);
 		}
 
 	</script>

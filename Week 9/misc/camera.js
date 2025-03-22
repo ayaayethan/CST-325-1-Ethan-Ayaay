@@ -35,22 +35,24 @@ class Camera {
   update(dt) {
     const currentForward = this.getForward();
 
-    if (this.input.up) {
+    if (this.input.up || this.input.w) {
       // todo #7 - move the camera position a little bit in its forward direction
       this.cameraPosition.add(currentForward.multiplyScalar(0.03));
     }
 
-    if (this.input.down) {
+    if (this.input.down || this.input.s) {
       // todo #7 - move the camera position a little bit in its backward direction
       this.cameraPosition.add(currentForward.negate().multiplyScalar(0.03));
     }
 
-    if (this.input.left) {
+    if (this.input.left || this.input.a) {
       // todo #8 - add a little bit to the current camera yaw
+      this.cameraYaw += 0.4;
     }
 
-    if (this.input.right) {
+    if (this.input.right || this.input.d) {
       // todo #8 - subtract a little bit from the current camera yaw
+      this.cameraYaw -= 0.4;
     }
 
     // todo #7 - create the cameraWorldMatrix from scratch based on this.cameraPosition
@@ -58,5 +60,7 @@ class Camera {
 
     // todo #8 - create a rotation matrix based on cameraYaw and apply it to the cameraWorldMatrix
     // (order matters!)
+    let rotation = new Matrix4().makeRotationY(this.cameraYaw);
+    this.cameraWorldMatrix.multiply(rotation);
   }
 }

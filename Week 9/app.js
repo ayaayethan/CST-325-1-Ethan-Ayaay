@@ -70,9 +70,13 @@ function createScene() {
     groundGeometry.create();
 
     // todo #1 - translate the quad so you can see it
-    // groundGeometry.worldMatrix...
+    groundGeometry.worldMatrix.makeTranslation(0, -1, -10);
 
     // todo #2 - rotate and scale the quad to make it "ground-like"
+    let rotation = new Matrix4().makeRotationX(90);
+    let scale = new Matrix4().makeScale(10,10,10);
+
+    groundGeometry.worldMatrix.multiply(rotation).multiply(scale);
 
     // todo #3 - create the sphere geometry
     // sphereGeometry = ?
@@ -85,14 +89,14 @@ function createScene() {
 // -------------------------------------------------------------------------
 function updateAndRender() {
     requestAnimationFrame(updateAndRender);
-    
+
     time.update();
     camera.update(time.deltaTime);
-    
+
     // this is a new frame so let's clear out whatever happened last frame
     gl.clearColor(0.707, 0.707, 1, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    
+
     // specify what portion of the canvas we want to draw to (all of it, full width and height)
     gl.viewport(0, 0, gl.canvasWidth, gl.canvasHeight);
 

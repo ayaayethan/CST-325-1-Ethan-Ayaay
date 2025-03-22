@@ -22,7 +22,13 @@ class Camera {
   getForward() {
     // todo #6 - pull out the forward direction from the world matrix and return as a vector
     //         - recall that the camera looks in the "backwards" direction
-    return new Vector3();
+
+    // get z-axis and negate values since camera is looking in -z direction
+    let x = -this.cameraWorldMatrix.getElement(0, 2);
+    let y = -this.cameraWorldMatrix.getElement(1, 2);
+    let z = -this.cameraWorldMatrix.getElement(2, 2);
+
+    return new Vector3(x, y, z);
   }
 
   // -------------------------------------------------------------------------
@@ -31,10 +37,12 @@ class Camera {
 
     if (this.input.up) {
       // todo #7 - move the camera position a little bit in its forward direction
+      this.cameraPosition.add(currentForward.multiplyScalar(0.03));
     }
 
     if (this.input.down) {
       // todo #7 - move the camera position a little bit in its backward direction
+      this.cameraPosition.add(currentForward.negate().multiplyScalar(0.03));
     }
 
     if (this.input.left) {
@@ -46,6 +54,7 @@ class Camera {
     }
 
     // todo #7 - create the cameraWorldMatrix from scratch based on this.cameraPosition
+    this.cameraWorldMatrix.makeTranslation(this.cameraPosition);
 
     // todo #8 - create a rotation matrix based on cameraYaw and apply it to the cameraWorldMatrix
     // (order matters!)

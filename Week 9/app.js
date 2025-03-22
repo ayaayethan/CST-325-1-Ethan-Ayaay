@@ -73,14 +73,16 @@ function createScene() {
     groundGeometry.worldMatrix.makeTranslation(0, -1, -10);
 
     // todo #2 - rotate and scale the quad to make it "ground-like"
-    let rotation = new Matrix4().makeRotationX(90);
-    let scale = new Matrix4().makeScale(10,10,10);
+    let rotation = new Matrix4().makeRotationX(90); // rotate on x plane 90 degrees
+    let scale = new Matrix4().makeScale(10,10,10); // scale by 10
 
     groundGeometry.worldMatrix.multiply(rotation).multiply(scale);
 
     // todo #3 - create the sphere geometry
     // sphereGeometry = ?
     // sphereGeometry.create(?);
+    sphereGeometry = new WebGLGeometryJSON(gl);
+    sphereGeometry.create(assetLoader.assets.sphereJSON);
 
     // todo #4 - scale and translate the sphere
     // sphereGeometry.worldMatrix...
@@ -115,4 +117,6 @@ function updateAndRender() {
     // todo #10 - animate the color with non-grayscale values
 
     // todo #3 - render the sphere
+    gl.uniform4f(colorProgram.uniforms.colorUniform, 0.5, 0.5, 0.5, 1.0);
+    sphereGeometry.render(camera, projectionMatrix, colorProgram);
 }

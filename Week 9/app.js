@@ -73,10 +73,10 @@ function createScene() {
     groundGeometry.worldMatrix.makeTranslation(0, -1, -10);
 
     // todo #2 - rotate and scale the quad to make it "ground-like"
-    let rotation = new Matrix4().makeRotationX(90); // rotate on x plane 90 degrees
-    let scale = new Matrix4().makeScale(10,10,10); // scale by 10
+    let groundRotation = new Matrix4().makeRotationX(90); // rotate on x plane 90 degrees
+    let groundScale = new Matrix4().makeScale(10,10,10); // scale by 10
 
-    groundGeometry.worldMatrix.multiply(rotation).multiply(scale);
+    groundGeometry.worldMatrix.multiply(groundRotation).multiply(groundScale);
 
     // todo #3 - create the sphere geometry
     // sphereGeometry = ?
@@ -86,6 +86,10 @@ function createScene() {
 
     // todo #4 - scale and translate the sphere
     // sphereGeometry.worldMatrix...
+    sphereGeometry.worldMatrix.makeTranslation(0, 0, -5);
+
+    let sphereScale = new Matrix4().makeScale(0.01, 0.01, 0.01); // scale by 0.01
+    sphereGeometry.worldMatrix.multiply(sphereScale);
 }
 
 // -------------------------------------------------------------------------
@@ -112,11 +116,11 @@ function updateAndRender() {
     groundGeometry.render(camera, projectionMatrix, colorProgram);
 
     // todo #5 - change color for the sphere
+    gl.uniform4f(colorProgram.uniforms.colorUniform, 1.0, 1.0, 1.0, 1.0);
 
     // todo #9 - animate the color of there sphere
     // todo #10 - animate the color with non-grayscale values
 
     // todo #3 - render the sphere
-    gl.uniform4f(colorProgram.uniforms.colorUniform, 0.5, 0.5, 0.5, 1.0);
     sphereGeometry.render(camera, projectionMatrix, colorProgram);
 }

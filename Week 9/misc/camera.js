@@ -47,12 +47,12 @@ class Camera {
 
     if (this.input.left || this.input.a) {
       // todo #8 - add a little bit to the current camera yaw
-      this.cameraYaw += 0.4;
+      this.cameraYaw += 0.6;
     }
 
     if (this.input.right || this.input.d) {
       // todo #8 - subtract a little bit from the current camera yaw
-      this.cameraYaw -= 0.4;
+      this.cameraYaw -= 0.6;
     }
 
     // todo #7 - create the cameraWorldMatrix from scratch based on this.cameraPosition

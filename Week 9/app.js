@@ -116,10 +116,12 @@ function updateAndRender() {
     groundGeometry.render(camera, projectionMatrix, colorProgram);
 
     // todo #5 - change color for the sphere
-    gl.uniform4f(colorProgram.uniforms.colorUniform, 1.0, 1.0, 1.0, 1.0);
-
     // todo #9 - animate the color of there sphere
     // todo #10 - animate the color with non-grayscale values
+
+    let color = Math.sin(time.secondsElapsedSinceStart * 1.5) * 0.5 + 0.5;
+
+    gl.uniform4f(colorProgram.uniforms.colorUniform, color, color, color, 0.0);
 
     // todo #3 - render the sphere
     sphereGeometry.render(camera, projectionMatrix, colorProgram);

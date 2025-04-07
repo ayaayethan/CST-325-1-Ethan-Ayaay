@@ -85,7 +85,7 @@ class WebGLGeometryQuad {
 
             // 4. set filtering modes (mag and min)
             this.gl.texParameteri(this.gl.TEXTURE_2D, this.gl.TEXTURE_MAG_FILTER, this.gl.LINEAR);
-            this.gl.texParameteri(this.gl.TEXTURE_2D, this.gl.TEXTURE_MIN_FILTER, this.gl.NEAREST_MIPMAP_LINEAR);
+            this.gl.texParameteri(this.gl.TEXTURE_2D, this.gl.TEXTURE_MIN_FILTER, this.gl.LINEAR_MIPMAP_L);
 
             // 5. send the image WebGL to use as this texture
             this.gl.texImage2D(this.gl.TEXTURE_2D, 0, this.gl.RGB, this.gl.RGB, this.gl.UNSIGNED_BYTE, rawImage);
@@ -155,6 +155,7 @@ class WebGLGeometryQuad {
             this.gl.activeTexture(this.gl.TEXTURE0);
             this.gl.bindTexture(this.gl.TEXTURE_2D, this.texture);
             // send texture uniform to shader
+            // this.gl.uniform1i(uniforms.textureUniform, this.gl.TEXTURE0);
         }
 
         // Send our uniforms to the shader

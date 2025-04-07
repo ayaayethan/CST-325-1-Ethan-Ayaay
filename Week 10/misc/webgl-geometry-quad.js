@@ -80,17 +80,18 @@ class WebGLGeometryQuad {
             this.gl.pixelStorei(this.gl.UNPACK_FLIP_Y_WEBGL, true);
 
             // 3. set wrap modes (for s and t) for the texture
-            this.gl.texParameterf(this.gl.TEXTURE_2D, this.gl.TEXTURE_WRAP_S, this.gl.REPEAT);
-            this.gl.texParameterf(this.gl.TEXTURE_2D, this.gl.TEXTURE_WRAP_T, this.gl.REPEAT);
+            this.gl.texParameteri(this.gl.TEXTURE_2D, this.gl.TEXTURE_WRAP_S, this.gl.REPEAT);
+            this.gl.texParameteri(this.gl.TEXTURE_2D, this.gl.TEXTURE_WRAP_T, this.gl.REPEAT);
 
             // 4. set filtering modes (mag and min)
-            this.gl.texParameterf(this.gl.TEXTURE_2D, this.gl.TEXTURE_MAG_FILTER, this.gl.LINEAR);
-            this.gl.texParameterf(this.gl.TEXTURE_2D, this.gl.TEXTURE_MIN_FILTER, this.gl.LINEAR);
+            this.gl.texParameteri(this.gl.TEXTURE_2D, this.gl.TEXTURE_MAG_FILTER, this.gl.LINEAR);
+            this.gl.texParameteri(this.gl.TEXTURE_2D, this.gl.TEXTURE_MIN_FILTER, this.gl.NEAREST_MIPMAP_LINEAR);
 
             // 5. send the image WebGL to use as this texture
             this.gl.texImage2D(this.gl.TEXTURE_2D, 0, this.gl.RGB, this.gl.RGB, this.gl.UNSIGNED_BYTE, rawImage);
 
             // todo #6 - set up trilinear filtering
+            this.gl.generateMipmap(this.gl.TEXTURE_2D);
 
             // We're done for now, unbind
             this.gl.bindTexture(this.gl.TEXTURE_2D, null);

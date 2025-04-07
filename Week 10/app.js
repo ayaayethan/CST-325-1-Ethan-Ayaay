@@ -37,7 +37,9 @@ async function initializeAndStartRendering() {
 
     // todo #8
     // - enable depth test (z-buffering)
+    gl.enable(gl.DEPTH_TEST);
     // - enable backface culling
+    gl.enable(gl.CULL_FACE);
 
     updateAndRender();
 }

@@ -151,8 +151,8 @@ class WebGLGeometryQuad {
         if (this.texture) {
             // todo #4
             // uncomment when ready
-            // gl.activeTexture(?);
-            // gl.bindTexture(?, ?);
+            this.gl.activeTexture(this.gl.TEXTURE0);
+            this.gl.bindTexture(this.gl.TEXTURE_2D, this.texture);
             // send texture uniform to shader
         }
 

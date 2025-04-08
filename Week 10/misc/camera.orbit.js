@@ -1,6 +1,6 @@
 /**
- * The OrbitCamera class provides a 3D orbit-style camera system 
- * via mouse inputs to rotate around a target point.  
+ * The OrbitCamera class provides a 3D orbit-style camera system
+ * via mouse inputs to rotate around a target point.
  */
 class OrbitCamera {
   constructor() {
@@ -19,12 +19,14 @@ class OrbitCamera {
     // -------------------------------------------------------------------------
     this.getViewMatrix = function() {
       // todo #1 - return the correct view matrix (you will need to use "clone")
-      return new Matrix4();
+      return this.cameraWorldMatrix.clone().inverse();
     }
 
     // -----------------------------------------------------------------------------
     this.getPosition = function() {
       // todo #9 - return a vector4 of the camera's world position contained in its matrix
+      let e = this.cameraWorldMatrix.elements;
+      return new Vector4(e[3], e[7], e[11], 1);
     }
 
     // -------------------------------------------------------------------------

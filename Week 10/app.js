@@ -37,7 +37,9 @@ async function initializeAndStartRendering() {
 
     // todo #8
     // - enable depth test (z-buffering)
+    gl.enable(gl.DEPTH_TEST);
     // - enable backface culling
+    gl.enable(gl.CULL_FACE);
 
     updateAndRender();
 }
@@ -93,6 +95,7 @@ function createScene() {
 
         sphereGeometryList.push(sphereGeometry);
     }
+
 }
 
 // -------------------------------------------------------------------------
@@ -118,14 +121,27 @@ function updateAndRender() {
     // todo #9
     //   - enable blending
     //   - set blend mode source to gl.SRC_ALPHA and destination to gl.ONE_MINUS_SRC_ALPHA
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
     // todo #11 apply the painter's algorithm
+    let cameraPos = camera.getPosition();
+
+    sphereGeometryList.sort((a, b) => {
+        let sphere1 = a.getPosition();
+        let sphere2 = b.getPosition();
+        let dist1 = sphere1.clone().subtract(cameraPos).length();
+        let dist2 = sphere2.clone().subtract(cameraPos).length();
+
+        return dist2 - dist1;
+    })
 
     // todo #7
     // uncomment when directed by guide
-    // for (let i = 0; i < sphereGeometryList.length; ++i) {
-    //     sphereGeometryList[i].render(camera, projectionMatrix, textureShaderProgram);
-    // }
+    for (let i = 0; i < sphereGeometryList.length; ++i) {
+        sphereGeometryList[i].render(camera, projectionMatrix, textureShaderProgram);
+    }
 
     // todo - disable blending
+    gl.disable(gl.BLEND);
 }

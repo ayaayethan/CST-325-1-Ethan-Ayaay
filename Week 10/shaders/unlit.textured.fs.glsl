@@ -10,9 +10,7 @@ varying vec2 vTexcoords;
 void main(void) {
     // todo #5 - sample a color from the texture and visualize
     gl_FragColor = texture2D(uTexture, vTexcoords);
-
-
-    // gl_FragColor = vec4(vTexcoords, 0.0, uAlpha);
+    gl_FragColor.a = uAlpha;
 }
 
 

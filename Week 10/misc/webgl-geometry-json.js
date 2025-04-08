@@ -68,9 +68,9 @@ class WebGLGeometryJSON {
             this.gl.texParameteri(this.gl.TEXTURE_2D, this.gl.TEXTURE_WRAP_T, this.gl.REPEAT);
             // 4. todo set filtering modes (magnification and minification)
             this.gl.texParameteri(this.gl.TEXTURE_2D, this.gl.TEXTURE_MAG_FILTER, this.gl.LINEAR);
-            this.gl.texParameteri(this.gl.TEXTURE_2D, this.gl.TEXTURE_MIN_FILTER, this.gl.LINEAR_MIPMAP_L);
+            this.gl.texParameteri(this.gl.TEXTURE_2D, this.gl.TEXTURE_MIN_FILTER, this.gl.NEAREST_MIPMAP_LINEAR);
             // 5. send the image WebGL to use as this texture
-            this.gl.texImage2D(this.gl.TEXTURE_2D, 0, this.gl.RGB, this.gl.RGB, this.gl.UNSIGNED_BYTE, rawImage);
+            this.gl.texImage2D(this.gl.TEXTURE_2D, 0, this.gl.RGBA, this.gl.RGBA, this.gl.UNSIGNED_BYTE, rawImage);
             // todo #6 - set up trilinear filtering
             this.gl.generateMipmap(this.gl.TEXTURE_2D);
 
@@ -131,6 +131,7 @@ class WebGLGeometryJSON {
             this.gl.activeTexture(this.gl.TEXTURE0);
             this.gl.bindTexture(this.gl.TEXTURE_2D, this.texture);
             // send texture uniform to shader
+            this.gl.uniform1i(uniforms.textureUniform, 0);
         }
 
         // Send our uniforms to the shader

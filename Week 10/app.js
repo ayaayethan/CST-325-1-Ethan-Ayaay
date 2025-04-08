@@ -125,6 +125,16 @@ function updateAndRender() {
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
     // todo #11 apply the painter's algorithm
+    let cameraPos = camera.getPosition();
+
+    sphereGeometryList.sort((a, b) => {
+        let sphere1 = a.getPosition();
+        let sphere2 = b.getPosition();
+        let dist1 = sphere1.clone().subtract(cameraPos).length();
+        let dist2 = sphere2.clone().subtract(cameraPos).length();
+
+        return dist2 - dist1;
+    })
 
     // todo #7
     // uncomment when directed by guide

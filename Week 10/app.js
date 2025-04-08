@@ -95,6 +95,7 @@ function createScene() {
 
         sphereGeometryList.push(sphereGeometry);
     }
+
 }
 
 // -------------------------------------------------------------------------

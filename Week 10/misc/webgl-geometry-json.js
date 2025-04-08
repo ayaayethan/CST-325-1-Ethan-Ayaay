@@ -22,6 +22,8 @@ class WebGLGeometryJSON {
     // -----------------------------------------------------------------------------
     getPosition() {
         // todo #10 - return a vector4 of this object's world position contained in its matrix
+        let e = this.worldMatrix.elements;
+        return new Vector4(e[3], e[7], e[11], 1);
     }
 
     // -----------------------------------------------------------------------------

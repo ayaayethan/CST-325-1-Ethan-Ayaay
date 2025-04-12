@@ -12,10 +12,10 @@ void main(void) {
     // diffuse contribution
     // todo #1 normalize the light direction and store in a separate variable
     vec3 normalizedLight = normalize(uLightDirection);
-
     // todo #2 normalize the world normal and store in a separate variable
     vec3 normalizedWorldNormal = normalize(vWorldNormal);
     // todo #3 calculate the lambert term
+    float lambert = dot(normalizedLight, normalizedWorldNormal);
 
     // specular contribution
     // todo #4 in world space, calculate the direction from the surface point to the eye (normalized)
@@ -37,6 +37,6 @@ void main(void) {
     // add "diffuseColor" and "specularColor" when ready
     vec3 finalColor = ambient; // + diffuseColor + specularColor;
 
-    gl_FragColor = vec4(normalizedWorldNormal, 1.0);
+    gl_FragColor = vec4(lambert,lambert,lambert, 1.0);
 }
 

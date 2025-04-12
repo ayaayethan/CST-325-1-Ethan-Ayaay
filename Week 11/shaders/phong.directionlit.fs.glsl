@@ -11,6 +11,8 @@ varying vec3 vWorldPosition;
 void main(void) {
     // diffuse contribution
     // todo #1 normalize the light direction and store in a separate variable
+    vec3 lightColor = normalize(uLightDirection);
+
     // todo #2 normalize the world normal and store in a separate variable
     // todo #3 calculate the lambert term
 
@@ -34,6 +36,6 @@ void main(void) {
     // add "diffuseColor" and "specularColor" when ready
     vec3 finalColor = ambient; // + diffuseColor + specularColor;
 
-    gl_FragColor = vec4(finalColor, 1.0);
+    gl_FragColor = vec4(lightColor, 1.0);
 }
 

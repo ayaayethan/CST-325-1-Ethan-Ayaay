@@ -102,8 +102,8 @@ function updateAndRender() {
 
     // todo #10
     // add keyboard controls for changing light direction here
-    // - Increment/decrement 'yaw' and 'pitch' variables based on input. These values 
-    //   should represent absolute angles rather than incremental transformations, ensuring 
+    // - Increment/decrement 'yaw' and 'pitch' variables based on input. These values
+    //   should represent absolute angles rather than incremental transformations, ensuring
     //   statelessness across frames.
     // - Clamp pitch angle to [-89, 89] degrees to prevent extreme rotations (e.g., gimbal lock).
     // - Create rotation matrices for yaw and pitch based on current angles.

@@ -19,6 +19,7 @@ void main(void) {
 
     // specular contribution
     // todo #4 in world space, calculate the direction from the surface point to the eye (normalized)
+    vec3 eyeDirection = normalize(uCameraPosition - vWorldPosition);
     // todo #5 in world space, calculate the reflection vector (normalized)
     // todo #6 calculate the phong term
 
@@ -37,6 +38,6 @@ void main(void) {
     // add "diffuseColor" and "specularColor" when ready
     vec3 finalColor = ambient; // + diffuseColor + specularColor;
 
-    gl_FragColor = vec4(lambert,lambert,lambert, 1.0);
+    gl_FragColor = vec4(eyeDirection, 1.0);
 }
 

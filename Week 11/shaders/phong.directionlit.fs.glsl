@@ -15,7 +15,7 @@ void main(void) {
     // todo #2 normalize the world normal and store in a separate variable
     vec3 normalizedWorldNormal = normalize(vWorldNormal);
     // todo #3 calculate the lambert term
-    float lambert = dot(normalizedLight, normalizedWorldNormal);
+    float lambert = max(0.0, dot(normalizedLight, normalizedWorldNormal));
     // specular contribution
     // todo #4 in world space, calculate the direction from the surface point to the eye (normalized)
     vec3 eyeDirection = normalize(uCameraPosition - vWorldPosition);
@@ -26,19 +26,18 @@ void main(void) {
     float phong = pow(max(dot(eyeDirection, reflection), 0.0), 64.0);
     // combine
     // todo #7 apply light and material interaction for diffuse value by using the texture color as the material
-    // todo #8 apply light and material interaction for phong, assume phong material color is (0.3, 0.3, 0.3)
-
-
     vec3 albedo = texture2D(uTexture, vTexcoords).rgb;
-
     vec3 ambient = albedo * 0.1;
-    // vec3 diffuseColor = todo
-    // vec3 specularColor = todo
+
+    vec3 diffuseColor = vec3(1.0, 1.0, 1.0) * albedo * lambert;
+
+    // todo #8 apply light and material interaction for phong, assume phong material color is (0.3, 0.3, 0.3)
+    vec3 specularColor = vec3(0.3, 0.3, 0.3) * phong;
 
     // todo #9
     // add "diffuseColor" and "specularColor" when ready
-    vec3 finalColor = ambient; // + diffuseColor + specularColor;
+    vec3 finalColor = ambient + diffuseColor + specularColor;
 
-    gl_FragColor = vec4(phong,phong,phong, 1.0);
+    gl_FragColor = vec4(finalColor, 1.0);
 }
 

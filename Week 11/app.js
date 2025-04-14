@@ -111,6 +111,45 @@ function updateAndRender() {
     //   Since the transformations are not accumulated over frames, each frame recalculates
     //   the rotation from scratch, ensuring stateless behavior.
     // - Use the matrix to transform the original/unchanged lightDirection
+    if (appInput.w || appInput.up) {
+        yaw += 0.01;
+        let pitchRotation = new Matrix4().makeRotationY(pitch);
+        let yawRotation = new Matrix4().makeRotationZ(yaw);
+        let rotation = pitchRotation.multiply(yawRotation);
+        let lightRotation = rotation.multiplyVector(lightDirection);
+
+        lightDirection.set(lightRotation.x, lightRotation.y, lightRotation.z, lightRotation.w);
+    }
+
+    if (appInput.a || appInput.left) {
+        pitch = Math.max(pitch - 0.01, -89);
+        let pitchRotation = new Matrix4().makeRotationY(pitch);
+        let yawRotation = new Matrix4().makeRotationZ(yaw);
+        let rotation = pitchRotation.multiply(yawRotation);
+        let lightRotation = rotation.multiplyVector(lightDirection);
+
+        lightDirection.set(lightRotation.x, lightRotation.y, lightRotation.z, lightRotation.w);
+    }
+
+    if (appInput.d || appInput.right) {
+        pitch = Math.min(pitch + 0.01, 89);
+        let pitchRotation = new Matrix4().makeRotationY(pitch);
+        let yawRotation = new Matrix4().makeRotationZ(yaw);
+        let rotation = pitchRotation.multiply(yawRotation);
+        let lightRotation = rotation.multiplyVector(lightDirection);
+
+        lightDirection.set(lightRotation.x, lightRotation.y, lightRotation.z, lightRotation.w);
+    }
+
+    if (appInput.s || appInput.down) {
+        yaw -= 0.01
+        let pitchRotation = new Matrix4().makeRotationY(pitch);
+        let yawRotation = new Matrix4().makeRotationZ(yaw);
+        let rotation = pitchRotation.multiply(yawRotation);
+        let lightRotation = rotation.multiplyVector(lightDirection);
+
+        lightDirection.set(lightRotation.x, lightRotation.y, lightRotation.z, lightRotation.w);
+    }
 
     time.update();
     camera.update(time.deltaTime);

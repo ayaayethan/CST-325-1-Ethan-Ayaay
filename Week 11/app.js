@@ -11,7 +11,8 @@ let sphereGeometry = null; // this will be created after loading from a file
 let groundGeometry = null;
 
 const projectionMatrix = new Matrix4();
-const lightDirection = new Vector4(5, 5, 0, 0);
+const lightDirection = new Vector4(0, 5, 0, 0);
+const originalLightDirection = lightDirection.clone();
 
 // the shader that will be used by each piece of geometry (they could each use their own shader but in this case it will be the same)
 let phongShaderProgram;
@@ -94,6 +95,15 @@ function createScene() {
 
 }
 
+function setRotation() {
+    let pitchRotation = new Matrix4().makeRotationX(pitch);
+    let yawRotation = new Matrix4().makeRotationY(yaw);
+    let rotation = yawRotation.multiply(pitchRotation);
+    let lightRotation = rotation.multiplyVector(originalLightDirection);
+
+    lightDirection.set(lightRotation.x, lightRotation.y, lightRotation.z, lightRotation.w)
+}
+
 // -------------------------------------------------------------------------
 function updateAndRender() {
     requestAnimationFrame(updateAndRender);
@@ -112,43 +122,23 @@ function updateAndRender() {
     //   the rotation from scratch, ensuring stateless behavior.
     // - Use the matrix to transform the original/unchanged lightDirection
     if (appInput.w || appInput.up) {
-        yaw += 0.01;
-        let pitchRotation = new Matrix4().makeRotationY(pitch);
-        let yawRotation = new Matrix4().makeRotationZ(yaw);
-        let rotation = pitchRotation.multiply(yawRotation);
-        let lightRotation = rotation.multiplyVector(lightDirection);
-
-        lightDirection.set(lightRotation.x, lightRotation.y, lightRotation.z, lightRotation.w);
+        pitch = Math.min(pitch + 0.8, 89);
+        setRotation();
     }
 
     if (appInput.a || appInput.left) {
-        pitch = Math.max(pitch - 0.01, -89);
-        let pitchRotation = new Matrix4().makeRotationY(pitch);
-        let yawRotation = new Matrix4().makeRotationZ(yaw);
-        let rotation = pitchRotation.multiply(yawRotation);
-        let lightRotation = rotation.multiplyVector(lightDirection);
-
-        lightDirection.set(lightRotation.x, lightRotation.y, lightRotation.z, lightRotation.w);
+        yaw -= 3;
+        setRotation();
     }
 
     if (appInput.d || appInput.right) {
-        pitch = Math.min(pitch + 0.01, 89);
-        let pitchRotation = new Matrix4().makeRotationY(pitch);
-        let yawRotation = new Matrix4().makeRotationZ(yaw);
-        let rotation = pitchRotation.multiply(yawRotation);
-        let lightRotation = rotation.multiplyVector(lightDirection);
-
-        lightDirection.set(lightRotation.x, lightRotation.y, lightRotation.z, lightRotation.w);
+        yaw += 3;
+        setRotation();
     }
 
     if (appInput.s || appInput.down) {
-        yaw -= 0.01
-        let pitchRotation = new Matrix4().makeRotationY(pitch);
-        let yawRotation = new Matrix4().makeRotationZ(yaw);
-        let rotation = pitchRotation.multiply(yawRotation);
-        let lightRotation = rotation.multiplyVector(lightDirection);
-
-        lightDirection.set(lightRotation.x, lightRotation.y, lightRotation.z, lightRotation.w);
+        pitch = Math.max(pitch - 0.8, -89);
+        setRotation();
     }
 
     time.update();

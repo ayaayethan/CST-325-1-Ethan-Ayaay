@@ -11,8 +11,8 @@ let sphereGeometry = null; // this will be created after loading from a file
 let groundGeometry = null;
 
 const projectionMatrix = new Matrix4();
-const lightDirection = new Vector4(0, 5, 0, 0);
-const originalLightDirection = lightDirection.clone();
+const lightPosition = new Vector4(4, 1.5, 0, 0);
+const originalLightPosition = lightPosition.clone();
 
 // the shader that will be used by each piece of geometry (they could each use their own shader but in this case it will be the same)
 let phongShaderProgram;
@@ -23,7 +23,7 @@ window.onload = window['initializeAndStartRendering'];
 // List of assets to load
 const assetList = [
     { name: 'phongTextVS', url: './shaders/phong.vs.glsl', type: 'text' },
-    { name: 'phongTextFS', url: './shaders/phong.directionlit.fs.glsl', type: 'text' },
+    { name: 'phongTextFS', url: './shaders/phong.pointlit.fs.glsl', type: 'text' },
     { name: 'sphereJSON', url: './data/sphere.json', type: 'json' },
     { name: 'marbleImage', url: './data/marble.jpg', type: 'image' },
     { name: 'crackedMudImage', url: './data/crackedmud.png', type: 'image' }
@@ -62,7 +62,7 @@ function createShaders() {
         worldMatrixUniform: gl.getUniformLocation(phongShaderProgram, "uWorldMatrix"),
         viewMatrixUniform: gl.getUniformLocation(phongShaderProgram, "uViewMatrix"),
         projectionMatrixUniform: gl.getUniformLocation(phongShaderProgram, "uProjectionMatrix"),
-        lightDirectionUniform: gl.getUniformLocation(phongShaderProgram, "uLightDirection"),
+        lightPositionUniform: gl.getUniformLocation(phongShaderProgram, "uLightPosition"),
         cameraPositionUniform: gl.getUniformLocation(phongShaderProgram, "uCameraPosition"),
         textureUniform: gl.getUniformLocation(phongShaderProgram, "uTexture"),
     };
@@ -99,9 +99,9 @@ function setRotation() {
     let pitchRotation = new Matrix4().makeRotationX(pitch);
     let yawRotation = new Matrix4().makeRotationY(yaw);
     let rotation = yawRotation.multiply(pitchRotation);
-    let lightRotation = rotation.multiplyVector(originalLightDirection);
+    let lightRotation = rotation.multiplyVector(originalLightPosition);
 
-    lightDirection.set(lightRotation.x, lightRotation.y, lightRotation.z, lightRotation.w)
+    lightPosition.set(lightRotation.x, lightRotation.y, lightRotation.z, lightRotation.w)
 }
 
 // -------------------------------------------------------------------------
@@ -154,7 +154,7 @@ function updateAndRender() {
     gl.useProgram(phongShaderProgram);
     const uniforms = phongShaderProgram.uniforms;
     const cameraPosition = camera.getPosition();
-    gl.uniform3f(uniforms.lightDirectionUniform, lightDirection.x, lightDirection.y, lightDirection.z);
+    gl.uniform3f(uniforms.lightPositionUniform, lightPosition.x, lightPosition.y, lightPosition.z);
     gl.uniform3f(uniforms.cameraPositionUniform, cameraPosition.x, cameraPosition.y, cameraPosition.z);
 
     projectionMatrix.makePerspective(45, aspectRatio, 0.1, 1000);

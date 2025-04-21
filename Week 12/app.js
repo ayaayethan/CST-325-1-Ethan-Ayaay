@@ -100,8 +100,8 @@ function createScene() {
     barrelGeometry = new WebGLGeometryJSON(gl, phongShaderProgram);
     barrelGeometry.create(assetLoader.assets.barrelJSON, assetLoader.assets.barrelImage);
 
-    let barrelTranslation = new Matrix4().makeTranslation(0, 1.5, 0);
-    let barrelScale = new Matrix4().makeScale(0.5, 0.5, 0.5);
+    let barrelTranslation = new Matrix4().makeTranslation(-5, 2, -5);
+    let barrelScale = new Matrix4().makeScale(0.3, 0.3, 0.3);
 
     barrelGeometry.worldMatrix.makeIdentity();
     barrelGeometry.worldMatrix.multiply(barrelTranslation).multiply(barrelScale);

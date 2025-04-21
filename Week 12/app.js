@@ -9,6 +9,7 @@ const assetLoader = new AssetLoader();
 
 let sphereGeometry = null; // this will be created after loading from a file
 let groundGeometry = null;
+let barrelGeometry = null;
 
 const projectionMatrix = new Matrix4();
 const lightPosition = new Vector4(4, 1.5, 0, 0);
@@ -26,7 +27,9 @@ const assetList = [
     { name: 'phongTextFS', url: './shaders/phong.pointlit.fs.glsl', type: 'text' },
     { name: 'sphereJSON', url: './data/sphere.json', type: 'json' },
     { name: 'marbleImage', url: './data/marble.jpg', type: 'image' },
-    { name: 'crackedMudImage', url: './data/crackedmud.png', type: 'image' }
+    { name: 'crackedMudImage', url: './data/crackedmud.png', type: 'image' },
+    { name: 'barrelJSON', url: './data/barrel.json', type: 'json'},
+    { name: 'barrelImage', url: './data/barrel.png', type: 'image'}
 ];
 
 let yaw = 0;
@@ -93,6 +96,16 @@ function createScene() {
     sphereGeometry.worldMatrix.makeIdentity();
     sphereGeometry.worldMatrix.multiply(translation).multiply(scale);
 
+    // render barrel
+    barrelGeometry = new WebGLGeometryJSON(gl, phongShaderProgram);
+    barrelGeometry.create(assetLoader.assets.barrelJSON, assetLoader.assets.barrelImage);
+
+    let barrelTranslation = new Matrix4().makeTranslation(0, 1.5, 0);
+    let barrelScale = new Matrix4().makeScale(0.5, 0.5, 0.5);
+
+    barrelGeometry.worldMatrix.makeIdentity();
+    barrelGeometry.worldMatrix.multiply(barrelTranslation).multiply(barrelScale);
+
 }
 
 function rotateLight() {
@@ -132,4 +145,5 @@ function updateAndRender() {
     projectionMatrix.makePerspective(45, aspectRatio, 0.1, 1000);
     groundGeometry.render(camera, projectionMatrix, phongShaderProgram);
     sphereGeometry.render(camera, projectionMatrix, phongShaderProgram);
+    barrelGeometry.render(camera, projectionMatrix, phongShaderProgram);
 }

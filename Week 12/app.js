@@ -95,7 +95,8 @@ function createScene() {
 
 }
 
-function setRotation() {
+function rotateLight() {
+    yaw += 0.5;
     let pitchRotation = new Matrix4().makeRotationX(pitch);
     let yawRotation = new Matrix4().makeRotationY(yaw);
     let rotation = yawRotation.multiply(pitchRotation);
@@ -110,36 +111,7 @@ function updateAndRender() {
 
     const aspectRatio = gl.canvasWidth / gl.canvasHeight;
 
-    // todo #10
-    // add keyboard controls for changing light direction here
-    // - Increment/decrement 'yaw' and 'pitch' variables based on input. These values
-    //   should represent absolute angles rather than incremental transformations, ensuring
-    //   statelessness across frames.
-    // - Clamp pitch angle to [-89, 89] degrees to prevent extreme rotations (e.g., gimbal lock).
-    // - Create rotation matrices for yaw and pitch based on current angles.
-    // - Combine yaw and pitch into a single matrix (does the order matter?)
-    //   Since the transformations are not accumulated over frames, each frame recalculates
-    //   the rotation from scratch, ensuring stateless behavior.
-    // - Use the matrix to transform the original/unchanged lightDirection
-    if (appInput.w || appInput.up) {
-        pitch = Math.min(pitch + 0.8, 89);
-        setRotation();
-    }
-
-    if (appInput.a || appInput.left) {
-        yaw -= 3;
-        setRotation();
-    }
-
-    if (appInput.d || appInput.right) {
-        yaw += 3;
-        setRotation();
-    }
-
-    if (appInput.s || appInput.down) {
-        pitch = Math.max(pitch - 0.8, -89);
-        setRotation();
-    }
+    rotateLight();
 
     time.update();
     camera.update(time.deltaTime);

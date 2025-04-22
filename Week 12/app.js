@@ -10,6 +10,7 @@ const assetLoader = new AssetLoader();
 let sphereGeometry = null; // this will be created after loading from a file
 let groundGeometry = null;
 let barrelGeometry = null;
+let whiteSphereGeometry = null;
 
 const projectionMatrix = new Matrix4();
 const lightPosition = new Vector4(4, 1.5, 0, 0);
@@ -118,7 +119,7 @@ function createScene() {
     sphereGeometry.worldMatrix.makeIdentity();
     sphereGeometry.worldMatrix.multiply(translation).multiply(scale);
 
-    // render barrel
+    // create barrel
     barrelGeometry = new WebGLGeometryJSON(gl, phongShaderProgram);
     barrelGeometry.create(assetLoader.assets.barrelJSON, assetLoader.assets.barrelImage);
 
@@ -128,6 +129,9 @@ function createScene() {
     barrelGeometry.worldMatrix.makeIdentity();
     barrelGeometry.worldMatrix.multiply(barrelTranslation).multiply(barrelScale);
 
+    // create white sphere
+    whiteSphereGeometry = new WebGLGeometryJSON(gl, phongShaderProgram);
+    whiteSphereGeometry.create(assetLoader.assets.sphereJSON);
 }
 
 function rotateLight() {
@@ -137,7 +141,15 @@ function rotateLight() {
     let rotation = yawRotation.multiply(pitchRotation);
     let lightRotation = rotation.multiplyVector(originalLightPosition);
 
+    // transformation matrices for sphere
+    let whiteSphereTranslation = new Matrix4().makeTranslation(lightPosition.x, lightPosition.y, lightPosition.z);
+    let whiteSphereScale = new Matrix4().makeScale(0.005, 0.005, 0.005);
+
     lightPosition.set(lightRotation.x, lightRotation.y, lightRotation.z, lightRotation.w)
+
+    // rotate white sphere around
+    whiteSphereGeometry.worldMatrix.makeIdentity();
+    whiteSphereGeometry.worldMatrix.multiply(whiteSphereTranslation).multiply(whiteSphereScale);
 }
 
 // -------------------------------------------------------------------------
@@ -168,4 +180,9 @@ function updateAndRender() {
     groundGeometry.render(camera, projectionMatrix, phongShaderProgram);
     sphereGeometry.render(camera, projectionMatrix, phongShaderProgram);
     barrelGeometry.render(camera, projectionMatrix, phongShaderProgram);
+
+    // render white sphere using flat color shaders
+    gl.useProgram(flatShaderProgram);
+    whiteSphereGeometry.render(camera, projectionMatrix, flatShaderProgram);
+
 }

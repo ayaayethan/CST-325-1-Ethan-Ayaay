@@ -1,12 +1,12 @@
 /**
  * This class encapsulates the data and operations needed for rasterizing
  * geometric objects in WebGL. It provides functionality to:
- * 
+ *
  * - Define object geometry (vertices, normals, texture coordinates, and indices)
  * - Upload data to the GPU using WebGL buffers
  * - Handle textures for textured rendering
  * - Render the object with support for vertex attributes and uniform data
- * 
+ *
  * Usage:
  * 1. Instantiate the class with a WebGL rendering context.
  * 2. Call `create()` to initialize the object's buffers and (optionally) textures.
@@ -131,14 +131,14 @@ class WebGLGeometryJSON {
 
         this.gl.drawElements(this.gl.TRIANGLES, this.indexCount, this.gl.UNSIGNED_SHORT, 0);
 
-        if (this.texture && uniforms.textureUniform) 
+        if (this.texture && uniforms.textureUniform)
             this.gl.bindTexture(this.gl.TEXTURE_2D, null);
 
         this.gl.disableVertexAttribArray(attributes.vertexPositionAttribute);
-        if (attributes.vertexNormalsAttribute) 
+        if (attributes.vertexNormalsAttribute)
             this.gl.disableVertexAttribArray(attributes.vertexNormalsAttribute);
 
-        if (attributes.vertexTexcoordsAttribute) 
+        if (attributes.vertexTexcoordsAttribute)
             this.gl.disableVertexAttribArray(attributes.vertexTexcoordsAttribute);
     }
 }

@@ -9,13 +9,16 @@ const assetLoader = new AssetLoader();
 
 let sphereGeometry = null; // this will be created after loading from a file
 let groundGeometry = null;
+let barrelGeometry = null;
+let whiteSphereGeometry = null;
 
 const projectionMatrix = new Matrix4();
-const lightDirection = new Vector4(0, 5, 0, 0);
-const originalLightDirection = lightDirection.clone();
+const lightPosition = new Vector4(4, 1.5, 0, 0);
+const originalLightPosition = lightPosition.clone();
 
 // the shader that will be used by each piece of geometry (they could each use their own shader but in this case it will be the same)
 let phongShaderProgram;
+let flatShaderProgram;
 
 // auto start the app when the html page is ready
 window.onload = window['initializeAndStartRendering'];
@@ -23,10 +26,14 @@ window.onload = window['initializeAndStartRendering'];
 // List of assets to load
 const assetList = [
     { name: 'phongTextVS', url: './shaders/phong.vs.glsl', type: 'text' },
-    { name: 'phongTextFS', url: './shaders/phong.directionlit.fs.glsl', type: 'text' },
+    { name: 'phongTextFS', url: './shaders/phong.pointlit.fs.glsl', type: 'text' },
+    { name: 'flatColorTextVS', url: './shaders/flat.color.vs.glsl', type: 'text'},
+    { name: 'flatColorTextFS', url: './shaders/flat.color.fs.glsl', type: 'text'},
     { name: 'sphereJSON', url: './data/sphere.json', type: 'json' },
     { name: 'marbleImage', url: './data/marble.jpg', type: 'image' },
-    { name: 'crackedMudImage', url: './data/crackedmud.png', type: 'image' }
+    { name: 'crackedMudImage', url: './data/crackedmud.png', type: 'image' },
+    { name: 'barrelJSON', url: './data/barrel.json', type: 'json'},
+    { name: 'barrelImage', url: './data/barrel.png', type: 'image'}
 ];
 
 let yaw = 0;
@@ -47,6 +54,7 @@ async function initializeAndStartRendering() {
 
 // -------------------------------------------------------------------------
 function createShaders() {
+    // Phong Shader
     const phongTextVS = assetLoader.assets.phongTextVS;
     const phongTextFS = assetLoader.assets.phongTextFS;
 
@@ -62,10 +70,28 @@ function createShaders() {
         worldMatrixUniform: gl.getUniformLocation(phongShaderProgram, "uWorldMatrix"),
         viewMatrixUniform: gl.getUniformLocation(phongShaderProgram, "uViewMatrix"),
         projectionMatrixUniform: gl.getUniformLocation(phongShaderProgram, "uProjectionMatrix"),
-        lightDirectionUniform: gl.getUniformLocation(phongShaderProgram, "uLightDirection"),
+        lightPositionUniform: gl.getUniformLocation(phongShaderProgram, "uLightPosition"),
         cameraPositionUniform: gl.getUniformLocation(phongShaderProgram, "uCameraPosition"),
         textureUniform: gl.getUniformLocation(phongShaderProgram, "uTexture"),
     };
+
+    // Flat Color Shader
+    const flatTextVS = assetLoader.assets.flatColorTextVS;
+    const flatTextFS = assetLoader.assets.flatColorTextFS;
+
+    flatShaderProgram = createCompiledAndLinkedShaderProgram(gl, flatTextVS, flatTextFS);
+
+    flatShaderProgram.attributes = {
+        vertexPositionAttribute: gl.getAttribLocation(flatShaderProgram, "aVertexPosition")
+    }
+
+    flatShaderProgram.uniforms = {
+        worldMatrixUniform: gl.getUniformLocation(flatShaderProgram, "uWorldMatrix"),
+        viewMatrixUniform: gl.getUniformLocation(flatShaderProgram, "uViewMatrix"),
+        projectionMatrixUniform: gl.getUniformLocation(flatShaderProgram, "uProjectionMatrix"),
+    }
+
+
 }
 
 // -------------------------------------------------------------------------
@@ -93,15 +119,37 @@ function createScene() {
     sphereGeometry.worldMatrix.makeIdentity();
     sphereGeometry.worldMatrix.multiply(translation).multiply(scale);
 
+    // create barrel
+    barrelGeometry = new WebGLGeometryJSON(gl, phongShaderProgram);
+    barrelGeometry.create(assetLoader.assets.barrelJSON, assetLoader.assets.barrelImage);
+
+    let barrelTranslation = new Matrix4().makeTranslation(-5, 2, -5);
+    let barrelScale = new Matrix4().makeScale(0.3, 0.3, 0.3);
+
+    barrelGeometry.worldMatrix.makeIdentity();
+    barrelGeometry.worldMatrix.multiply(barrelTranslation).multiply(barrelScale);
+
+    // create white sphere
+    whiteSphereGeometry = new WebGLGeometryJSON(gl, phongShaderProgram);
+    whiteSphereGeometry.create(assetLoader.assets.sphereJSON);
 }
 
-function setRotation() {
+function rotateLight() {
+    yaw += 0.5;
     let pitchRotation = new Matrix4().makeRotationX(pitch);
     let yawRotation = new Matrix4().makeRotationY(yaw);
     let rotation = yawRotation.multiply(pitchRotation);
-    let lightRotation = rotation.multiplyVector(originalLightDirection);
+    let lightRotation = rotation.multiplyVector(originalLightPosition);
 
-    lightDirection.set(lightRotation.x, lightRotation.y, lightRotation.z, lightRotation.w)
+    // transformation matrices for sphere
+    let whiteSphereTranslation = new Matrix4().makeTranslation(lightPosition.x, lightPosition.y, lightPosition.z);
+    let whiteSphereScale = new Matrix4().makeScale(0.005, 0.005, 0.005);
+
+    lightPosition.set(lightRotation.x, lightRotation.y, lightRotation.z, lightRotation.w)
+
+    // rotate white sphere around
+    whiteSphereGeometry.worldMatrix.makeIdentity();
+    whiteSphereGeometry.worldMatrix.multiply(whiteSphereTranslation).multiply(whiteSphereScale);
 }
 
 // -------------------------------------------------------------------------
@@ -110,36 +158,7 @@ function updateAndRender() {
 
     const aspectRatio = gl.canvasWidth / gl.canvasHeight;
 
-    // todo #10
-    // add keyboard controls for changing light direction here
-    // - Increment/decrement 'yaw' and 'pitch' variables based on input. These values
-    //   should represent absolute angles rather than incremental transformations, ensuring
-    //   statelessness across frames.
-    // - Clamp pitch angle to [-89, 89] degrees to prevent extreme rotations (e.g., gimbal lock).
-    // - Create rotation matrices for yaw and pitch based on current angles.
-    // - Combine yaw and pitch into a single matrix (does the order matter?)
-    //   Since the transformations are not accumulated over frames, each frame recalculates
-    //   the rotation from scratch, ensuring stateless behavior.
-    // - Use the matrix to transform the original/unchanged lightDirection
-    if (appInput.w || appInput.up) {
-        pitch = Math.min(pitch + 0.8, 89);
-        setRotation();
-    }
-
-    if (appInput.a || appInput.left) {
-        yaw -= 3;
-        setRotation();
-    }
-
-    if (appInput.d || appInput.right) {
-        yaw += 3;
-        setRotation();
-    }
-
-    if (appInput.s || appInput.down) {
-        pitch = Math.max(pitch - 0.8, -89);
-        setRotation();
-    }
+    rotateLight();
 
     time.update();
     camera.update(time.deltaTime);
@@ -154,10 +173,16 @@ function updateAndRender() {
     gl.useProgram(phongShaderProgram);
     const uniforms = phongShaderProgram.uniforms;
     const cameraPosition = camera.getPosition();
-    gl.uniform3f(uniforms.lightDirectionUniform, lightDirection.x, lightDirection.y, lightDirection.z);
+    gl.uniform3f(uniforms.lightPositionUniform, lightPosition.x, lightPosition.y, lightPosition.z);
     gl.uniform3f(uniforms.cameraPositionUniform, cameraPosition.x, cameraPosition.y, cameraPosition.z);
 
     projectionMatrix.makePerspective(45, aspectRatio, 0.1, 1000);
     groundGeometry.render(camera, projectionMatrix, phongShaderProgram);
     sphereGeometry.render(camera, projectionMatrix, phongShaderProgram);
+    barrelGeometry.render(camera, projectionMatrix, phongShaderProgram);
+
+    // render white sphere using flat color shaders
+    gl.useProgram(flatShaderProgram);
+    whiteSphereGeometry.render(camera, projectionMatrix, flatShaderProgram);
+
 }

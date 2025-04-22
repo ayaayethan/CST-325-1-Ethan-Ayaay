@@ -1,6 +1,6 @@
 precision mediump float;
 
-uniform vec3 uLightDirection;
+uniform vec3 uLightPosition;
 uniform vec3 uCameraPosition;
 uniform sampler2D uTexture;
 
@@ -9,9 +9,10 @@ varying vec3 vWorldNormal;
 varying vec3 vWorldPosition;
 
 void main(void) {
+    vec3 lightDirection = uLightPosition - vWorldPosition;
     // diffuse contribution
     // todo #1 normalize the light direction and store in a separate variable
-    vec3 normalizedLight = normalize(uLightDirection);
+    vec3 normalizedLight = normalize(lightDirection);
     // todo #2 normalize the world normal and store in a separate variable
     vec3 normalizedWorldNormal = normalize(vWorldNormal);
     // todo #3 calculate the lambert term

@@ -17,6 +17,7 @@ const originalLightPosition = lightPosition.clone();
 
 // the shader that will be used by each piece of geometry (they could each use their own shader but in this case it will be the same)
 let phongShaderProgram;
+let flatShaderProgram;
 
 // auto start the app when the html page is ready
 window.onload = window['initializeAndStartRendering'];
@@ -25,6 +26,8 @@ window.onload = window['initializeAndStartRendering'];
 const assetList = [
     { name: 'phongTextVS', url: './shaders/phong.vs.glsl', type: 'text' },
     { name: 'phongTextFS', url: './shaders/phong.pointlit.fs.glsl', type: 'text' },
+    { name: 'flatColorTextVS', url: './shaders/flat.color.vs.glsl', type: 'text'},
+    { name: 'flatColorTextFS', url: './shaders/flat.color.fs.glsl', type: 'text'},
     { name: 'sphereJSON', url: './data/sphere.json', type: 'json' },
     { name: 'marbleImage', url: './data/marble.jpg', type: 'image' },
     { name: 'crackedMudImage', url: './data/crackedmud.png', type: 'image' },
@@ -50,6 +53,7 @@ async function initializeAndStartRendering() {
 
 // -------------------------------------------------------------------------
 function createShaders() {
+    // Phong Shader
     const phongTextVS = assetLoader.assets.phongTextVS;
     const phongTextFS = assetLoader.assets.phongTextFS;
 
@@ -69,6 +73,24 @@ function createShaders() {
         cameraPositionUniform: gl.getUniformLocation(phongShaderProgram, "uCameraPosition"),
         textureUniform: gl.getUniformLocation(phongShaderProgram, "uTexture"),
     };
+
+    // Flat Color Shader
+    const flatTextVS = assetLoader.assets.flatColorTextVS;
+    const flatTextFS = assetLoader.assets.flatColorTextFS;
+
+    flatShaderProgram = createCompiledAndLinkedShaderProgram(gl, flatTextVS, flatTextFS);
+
+    flatShaderProgram.attributes = {
+        vertexPositionAttribute: gl.getAttribLocation(flatShaderProgram, "aVertexPosition")
+    }
+
+    flatShaderProgram.uniforms = {
+        worldMatrixUniform: gl.getUniformLocation(flatShaderProgram, "uWorldMatrix"),
+        viewMatrixUniform: gl.getUniformLocation(flatShaderProgram, "uViewMatrix"),
+        projectionMatrixUniform: gl.getUniformLocation(flatShaderProgram, "uProjectionMatrix"),
+    }
+
+
 }
 
 // -------------------------------------------------------------------------

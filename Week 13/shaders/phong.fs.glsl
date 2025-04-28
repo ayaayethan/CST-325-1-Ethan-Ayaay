@@ -30,10 +30,10 @@ void main(void) {
 
     // todo #6
     // transform the world position into the lights clip space (clip space and NDC will be the same for orthographic projection)
-    // vec4 lightSpaceNDC = ...;
+    vec4 lightSpaceNDC = uLightVPMatrix * vec4(vWorldPosition, 1.0);
 
     // scale and bias the light-space NDC xy coordinates from [-1, 1] to [0, 1]
-    // vec2 lightSpaceUV = ...;
+    vec2 lightSpaceUV = vec2(lightSpaceNDC.x * 0.5 + 0.5, lightSpaceNDC.y * 0.5 + 0.5);
 
     // todo #7
     // Sample from the shadow map texture using the previously calculated lightSpaceUV
@@ -46,7 +46,7 @@ void main(void) {
     float bias = 0.004;
 
     // todo #9
-    gl_FragColor = vec4(depthColor.xyz, 1.0); // remove this when you are ready to add shadows
+    gl_FragColor = vec4(lightSpaceUV.xy, 0.0, 1.0); // remove this when you are ready to add shadows
     //if (/* in shadow*/) {
     //   gl_FragColor = vec4(ambient, 1.0);
     //} else {

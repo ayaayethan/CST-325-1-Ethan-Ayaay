@@ -21,6 +21,7 @@ void main(void) {
     vec4 texColor = texture2D(uAlbedoTexture, vTexCoords);
 
     // todo #5 sample a color from the shadow texture using vTexCoords and visualize the result
+    vec4 depthColor = texture2D(uShadowTexture, vTexCoords);
 
     vec3 ambient = vec3(0.2, 0.2, 0.2) * texColor.rgb;
     vec3 diffuseColor = texColor.rgb * lambert;
@@ -45,7 +46,7 @@ void main(void) {
     float bias = 0.004;
 
     // todo #9
-    gl_FragColor = vec4(finalColor, 1.0); // remove this when you are ready to add shadows
+    gl_FragColor = vec4(depthColor.xyz, 1.0); // remove this when you are ready to add shadows
     //if (/* in shadow*/) {
     //   gl_FragColor = vec4(ambient, 1.0);
     //} else {

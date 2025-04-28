@@ -40,13 +40,13 @@ void main(void) {
     vec4 shadowColor = texture2D(uShadowTexture, lightSpaceUV);
 
     // todo #8 scale and bias the light-space NDC z coordinate from [-1, 1] to [0, 1]
-    // float lightDepth = ...;
+    float lightDepth = lightSpaceNDC.z * 0.5 + 0.5;
 
     // use this as part of todo #10
     float bias = 0.004;
 
     // todo #9
-    gl_FragColor = vec4(shadowColor); // remove this when you are ready to add shadows
+    gl_FragColor = vec4(lightDepth, lightDepth, lightDepth, 1.0); // remove this when you are ready to add shadows
     //if (/* in shadow*/) {
     //   gl_FragColor = vec4(ambient, 1.0);
     //} else {

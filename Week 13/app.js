@@ -169,7 +169,7 @@ function updateAndRender() {
 
     const aspectRatio = gl.canvasWidth / gl.canvasHeight;
 
-    const yaw = 0, pitch = 0;
+    let yaw = 0, pitch = 0;
     if (appInput.a) yaw -= 1;
     if (appInput.d) yaw += 1;
     if (appInput.w) pitch -= 1;
@@ -193,11 +193,15 @@ function updateAndRender() {
     // todo #1 - Set up a camera that points in the direction of the light at a
     // reasonably close position such that the scene will be in the view volume.
     // We will set up the view volume boundaries with an orthographics projection later.
-    // lightCamera.cameraWorldMatrix.makeLookAt(?, ?, ?);
+    lightCamera.cameraWorldMatrix.makeLookAt(
+        lightPos,
+        new Vector4(0, 0, 0, 1),
+        new Vector4(0, 1, 0, 1)
+    );
 
     camera.update(time.deltaTime);
 
-    // render scene depth to texture ################## 
+    // render scene depth to texture ##################
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
     gl.bindRenderbuffer(gl.RENDERBUFFER, renderBuffer);
@@ -209,7 +213,7 @@ function updateAndRender() {
     gl.viewport(0, 0, fbo.width, fbo.height);
 
     // todo #2 - set up the view volume boundaries
-    // shadowProjectionMatrix.makeOrthographic(...);
+    shadowProjectionMatrix.makeOrthographic(-10, 10, 10, -10, 1.0, 20);
 
     gl.disable(gl.CULL_FACE);
     groundGeometry.render(lightCamera, shadowProjectionMatrix, depthWriteProgram);

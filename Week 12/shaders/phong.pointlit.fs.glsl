@@ -28,7 +28,7 @@ void main(void) {
     // combine
     // todo #7 apply light and material interaction for diffuse value by using the texture color as the material
     vec3 albedo = texture2D(uTexture, vTexcoords).rgb;
-    vec3 ambient = albedo * 0.1;
+    vec3 ambient = albedo * 0.1;l
 
     vec3 diffuseColor = vec3(1.0, 1.0, 1.0) * albedo * lambert;
 

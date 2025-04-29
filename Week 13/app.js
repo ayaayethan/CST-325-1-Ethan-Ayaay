@@ -169,7 +169,7 @@ function updateAndRender() {
 
     const aspectRatio = gl.canvasWidth / gl.canvasHeight;
 
-    const yaw = 0, pitch = 0;
+    let yaw = 0, pitch = 0;
     if (appInput.a) yaw -= 1;
     if (appInput.d) yaw += 1;
     if (appInput.w) pitch -= 1;
@@ -194,7 +194,7 @@ function updateAndRender() {
     // reasonably close position such that the scene will be in the view volume.
     // We will set up the view volume boundaries with an orthographics projection later.
     lightCamera.cameraWorldMatrix.makeLookAt(
-        new Vector4(5, 3, 0, 1),
+        lightPos,
         new Vector4(0, 0, 0, 1),
         new Vector4(0, 1, 0, 1)
     );

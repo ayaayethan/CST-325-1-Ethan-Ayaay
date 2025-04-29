@@ -21,7 +21,7 @@ void main(void) {
     vec4 texColor = texture2D(uAlbedoTexture, vTexCoords);
 
     // todo #5 sample a color from the shadow texture using vTexCoords and visualize the result
-    vec4 depthColor = texture2D(uShadowTexture, vTexCoords);
+    vec4 depth = texture2D(uShadowTexture, vTexCoords);
 
     vec3 ambient = vec3(0.2, 0.2, 0.2) * texColor.rgb;
     vec3 diffuseColor = texColor.rgb * lambert;
@@ -33,7 +33,7 @@ void main(void) {
     vec4 lightSpaceNDC = uLightVPMatrix * vec4(vWorldPosition, 1.0);
 
     // scale and bias the light-space NDC xy coordinates from [-1, 1] to [0, 1]
-    vec2 lightSpaceUV = vec2(lightSpaceNDC.x * 0.5 + 0.5, lightSpaceNDC.y * 0.5 + 0.5);
+    vec2 lightSpaceUV = vec2(lightSpaceNDC.x, lightSpaceNDC.y) * 0.5 + 0.5;
 
     // todo #7
     // Sample from the shadow map texture using the previously calculated lightSpaceUV
@@ -45,12 +45,11 @@ void main(void) {
     // use this as part of todo #10
     float bias = 0.004;
 
-    // todo #9
-    gl_FragColor = vec4(lightDepth, lightDepth, lightDepth, 1.0); // remove this when you are ready to add shadows
-    //if (/* in shadow*/) {
-    //   gl_FragColor = vec4(ambient, 1.0);
-    //} else {
-    //    gl_FragColor = vec4(finalColor, 1.0);
-    //}
+    //todo #9
+    if (lightDepth > shadowColor.z) {
+      gl_FragColor = vec4(ambient, 1.0);
+    } else {
+       gl_FragColor = vec4(finalColor, 1.0);
+    }
 }
 

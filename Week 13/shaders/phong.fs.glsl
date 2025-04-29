@@ -46,7 +46,7 @@ void main(void) {
     float bias = 0.004;
 
     //todo #9
-    if (lightDepth > shadowColor.z) {
+    if (lightDepth > shadowColor.z + bias) {
       gl_FragColor = vec4(ambient, 1.0);
     } else {
        gl_FragColor = vec4(finalColor, 1.0);

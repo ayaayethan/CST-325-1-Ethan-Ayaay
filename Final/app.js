@@ -23,6 +23,8 @@ let flatShaderProgram;
 // auto start the app when the html page is ready
 window.onload = window['initializeAndStartRendering'];
 
+let canvas;
+
 // List of assets to load
 const assetList = [
     { name: 'phongTextVS', url: './shaders/phong.vs.glsl', type: 'text' },
@@ -41,6 +43,9 @@ let pitch = 0;
 
 // -------------------------------------------------------------------------
 async function initializeAndStartRendering() {
+    canvas = document.getElementById('webgl-canvas');
+    resizeCanvas();
+
     gl = getWebGLContext("webgl-canvas");
     gl.enable(gl.DEPTH_TEST);
 
@@ -50,6 +55,11 @@ async function initializeAndStartRendering() {
     createScene();
 
     updateAndRender();
+}
+
+function resizeCanvas() {
+    canvas.height = window.innerHeight;
+    canvas.width = window.innerWidth;
 }
 
 // -------------------------------------------------------------------------

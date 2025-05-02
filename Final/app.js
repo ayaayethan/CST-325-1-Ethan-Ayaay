@@ -23,8 +23,6 @@ let flatShaderProgram;
 // auto start the app when the html page is ready
 window.onload = window['initializeAndStartRendering'];
 
-let canvas;
-
 // List of assets to load
 const assetList = [
     { name: 'phongTextVS', url: './shaders/phong.vs.glsl', type: 'text' },
@@ -43,9 +41,6 @@ let pitch = 0;
 
 // -------------------------------------------------------------------------
 async function initializeAndStartRendering() {
-    canvas = document.getElementById('webgl-canvas');
-    resizeCanvas();
-
     gl = getWebGLContext("webgl-canvas");
     gl.enable(gl.DEPTH_TEST);
 
@@ -57,9 +52,18 @@ async function initializeAndStartRendering() {
     updateAndRender();
 }
 
-function resizeCanvas() {
-    canvas.height = window.innerHeight;
-    canvas.width = window.innerWidth;
+function resizeCanvas(canvas) {
+    const displayWidth = canvas.clientWidth;
+    const displayHeight = canvas.clientHeight;
+
+    const needResize = canvas.width !== displayWidth || canvas.height !== displayHeight;
+
+    if (needResize) {
+        canvas.width = displayWidth;
+        canvas.height = displayHeight;
+    }
+
+    return needResize;
 }
 
 // -------------------------------------------------------------------------
@@ -166,7 +170,8 @@ function rotateLight() {
 function updateAndRender() {
     requestAnimationFrame(updateAndRender);
 
-    const aspectRatio = gl.canvasWidth / gl.canvasHeight;
+    resizeCanvas(gl.canvas);
+    const aspectRatio = gl.canvas.width / gl.canvas.height;
 
     rotateLight();
 
@@ -174,7 +179,7 @@ function updateAndRender() {
     camera.update(time.deltaTime);
 
     // specify what portion of the canvas we want to draw to (all of it, full width and height)
-    gl.viewport(0, 0, gl.canvasWidth, gl.canvasHeight);
+    gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
 
     // this is a new frame so let's clear out whatever happened last frame
     gl.clearColor(0.707, 0.707, 1, 1.0);

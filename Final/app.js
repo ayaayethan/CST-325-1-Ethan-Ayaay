@@ -17,6 +17,8 @@ let topWall = null;
 let bottomWall = null;
 let leftWall = null;
 let rightWall = null;
+let frontWall = null;
+let backWall = null;
 
 const projectionMatrix = new Matrix4();
 const lightPosition = new Vector4(4, 1.5, 0, 0);
@@ -113,8 +115,8 @@ function createShaders() {
 
 }
 
-// -------------------------------------------------------------------------
-function createScene() {
+function createSkyBox() {
+    // bottom wall
     bottomWall = new WebGLGeometryQuad(gl, phongShaderProgram);
     bottomWall.create(assetLoader.assets.starsImage);
 
@@ -125,14 +127,74 @@ function createScene() {
     bottomWall.worldMatrix.makeIdentity();
     bottomWall.worldMatrix.multiply(translation).multiply(rotation).multiply(scale);
 
+    // top wall
+    topWall = new WebGLGeometryQuad(gl, phongShaderProgram);
+    topWall.create(assetLoader.assets.starsImage);
+
+    scale = new Matrix4().makeScale(100.0, 100.0, 100.0);
+    rotation = new Matrix4().makeRotationX(90);
+    translation = new Matrix4().makeTranslation(0, 100.0, 0);
+
+    topWall.worldMatrix.makeIdentity();
+    topWall.worldMatrix.multiply(translation).multiply(rotation).multiply(scale);
+
+    // left wall
+    leftWall = new WebGLGeometryQuad(gl, phongShaderProgram);
+    leftWall.create(assetLoader.assets.starsImage);
+
+    scale = new Matrix4().makeScale(100.0, 100.0, 100.0);
+    rotation = new Matrix4().makeRotationY(90);
+    translation = new Matrix4().makeTranslation(-100.0, 0, 0);
+
+    leftWall.worldMatrix.makeIdentity();
+    leftWall.worldMatrix.multiply(translation).multiply(rotation).multiply(scale);
+
+    // right wall
+    rightWall = new WebGLGeometryQuad(gl, phongShaderProgram);
+    rightWall.create(assetLoader.assets.starsImage);
+
+    scale = new Matrix4().makeScale(100.0, 100.0, 100.0);
+    rotation = new Matrix4().makeRotationY(-90);
+    translation = new Matrix4().makeTranslation(100.0, 0, 0);
+
+    rightWall.worldMatrix.makeIdentity();
+    rightWall.worldMatrix.multiply(translation).multiply(rotation).multiply(scale);
+
+    // back wall
+    backWall = new WebGLGeometryQuad(gl, phongShaderProgram);
+    backWall.create(assetLoader.assets.starsImage);
+
+    scale = new Matrix4().makeScale(100.0, 100.0, 100.0);
+    rotation = new Matrix4().makeRotationY(-180);
+    translation = new Matrix4().makeTranslation(0, 0, 100.0);
+
+    backWall.worldMatrix.makeIdentity();
+    backWall.worldMatrix.multiply(translation).multiply(rotation).multiply(scale);
+
+    // front wall
+    frontWall = new WebGLGeometryQuad(gl, phongShaderProgram);
+    frontWall.create(assetLoader.assets.starsImage);
+
+    scale = new Matrix4().makeScale(100.0, 100.0, 100.0);
+    rotation = new Matrix4().makeRotationY(0);
+    translation = new Matrix4().makeTranslation(0, 0, -100.0);
+
+    frontWall.worldMatrix.makeIdentity();
+    frontWall.worldMatrix.multiply(translation).multiply(rotation).multiply(scale);
+}
+
+// -------------------------------------------------------------------------
+function createScene() {
+    createSkyBox();
+
     sphereGeometry = new WebGLGeometryJSON(gl, phongShaderProgram);
     sphereGeometry.create(assetLoader.assets.sphereJSON, assetLoader.assets.marbleImage);
 
     // Scaled it down so that the diameter is 3
-    scale = new Matrix4().makeScale(0.03, 0.03, 0.03);
+    let scale = new Matrix4().makeScale(0.03, 0.03, 0.03);
 
     // raise it by the radius to make it sit on the ground
-    translation = new Matrix4().makeTranslation(0, 1.5, 0);
+    let translation = new Matrix4().makeTranslation(0, 1.5, 0);
 
     sphereGeometry.worldMatrix.makeIdentity();
     sphereGeometry.worldMatrix.multiply(translation).multiply(scale);
@@ -186,7 +248,15 @@ function updateAndRender() {
     gl.uniform3f(uniforms.cameraPositionUniform, cameraPosition.x, cameraPosition.y, cameraPosition.z);
 
     projectionMatrix.makePerspective(45, aspectRatio, 0.1, 1000);
+
+    // Render skybox
     bottomWall.render(camera, projectionMatrix, phongShaderProgram);
+    topWall.render(camera, projectionMatrix, phongShaderProgram);
+    leftWall.render(camera, projectionMatrix, phongShaderProgram);
+    rightWall.render(camera, projectionMatrix, phongShaderProgram);
+    frontWall.render(camera, projectionMatrix, phongShaderProgram);
+    backWall.render(camera, projectionMatrix, phongShaderProgram);
+
     sphereGeometry.render(camera, projectionMatrix, phongShaderProgram);
 
     // render white sphere using flat color shaders

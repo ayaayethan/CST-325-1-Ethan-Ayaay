@@ -1,3 +1,5 @@
+// Ethan Ayaay
+
 precision mediump float;
 
 uniform vec3 uLightPosition;

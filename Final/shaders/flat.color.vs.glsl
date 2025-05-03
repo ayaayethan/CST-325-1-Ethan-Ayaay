@@ -1,3 +1,5 @@
+// Ethan Ayaay
+
 precision mediump float;
 
 attribute vec3 aVertexPosition;

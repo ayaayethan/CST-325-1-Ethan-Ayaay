@@ -1,3 +1,5 @@
+// Ethan Ayaay
+
 'use strict'
 
 let gl;
@@ -8,9 +10,13 @@ const camera = new OrbitCamera(appInput);
 const assetLoader = new AssetLoader();
 
 let sphereGeometry = null; // this will be created after loading from a file
-let groundGeometry = null;
-let barrelGeometry = null;
 let whiteSphereGeometry = null;
+
+// walls for skybox
+let topWall = null;
+let bottomWall = null;
+let leftWall = null;
+let rightWall = null;
 
 const projectionMatrix = new Matrix4();
 const lightPosition = new Vector4(4, 1.5, 0, 0);
@@ -31,9 +37,7 @@ const assetList = [
     { name: 'flatColorTextFS', url: './shaders/flat.color.fs.glsl', type: 'text'},
     { name: 'sphereJSON', url: './data/sphere.json', type: 'json' },
     { name: 'marbleImage', url: './data/marble.jpg', type: 'image' },
-    { name: 'crackedMudImage', url: './data/crackedmud.png', type: 'image' },
-    { name: 'barrelJSON', url: './data/barrel.json', type: 'json'},
-    { name: 'barrelImage', url: './data/barrel.png', type: 'image'}
+    { name: 'starsImage', url: './data/stars.jpg', type: 'image'}
 ];
 
 let yaw = 0;
@@ -52,6 +56,7 @@ async function initializeAndStartRendering() {
     updateAndRender();
 }
 
+// function to resize our webGL canvas dynamically
 function resizeCanvas(canvas) {
     const displayWidth = canvas.clientWidth;
     const displayHeight = canvas.clientHeight;
@@ -110,16 +115,15 @@ function createShaders() {
 
 // -------------------------------------------------------------------------
 function createScene() {
-    groundGeometry = new WebGLGeometryQuad(gl, phongShaderProgram);
-    groundGeometry.create(assetLoader.assets.crackedMudImage);
+    bottomWall = new WebGLGeometryQuad(gl, phongShaderProgram);
+    bottomWall.create(assetLoader.assets.starsImage);
 
-    let scale = new Matrix4().makeScale(10.0, 10.0, 10.0);
-
-    // compensate for the model being flipped on its side
+    let scale = new Matrix4().makeScale(100.0, 100.0, 100.0);
     let rotation = new Matrix4().makeRotationX(-90);
+    let translation = new Matrix4().makeTranslation(0, -100.0, 0);
 
-    groundGeometry.worldMatrix.makeIdentity();
-    groundGeometry.worldMatrix.multiply(rotation).multiply(scale);
+    bottomWall.worldMatrix.makeIdentity();
+    bottomWall.worldMatrix.multiply(translation).multiply(rotation).multiply(scale);
 
     sphereGeometry = new WebGLGeometryJSON(gl, phongShaderProgram);
     sphereGeometry.create(assetLoader.assets.sphereJSON, assetLoader.assets.marbleImage);
@@ -128,20 +132,10 @@ function createScene() {
     scale = new Matrix4().makeScale(0.03, 0.03, 0.03);
 
     // raise it by the radius to make it sit on the ground
-    let translation = new Matrix4().makeTranslation(0, 1.5, 0);
+    translation = new Matrix4().makeTranslation(0, 1.5, 0);
 
     sphereGeometry.worldMatrix.makeIdentity();
     sphereGeometry.worldMatrix.multiply(translation).multiply(scale);
-
-    // create barrel
-    barrelGeometry = new WebGLGeometryJSON(gl, phongShaderProgram);
-    barrelGeometry.create(assetLoader.assets.barrelJSON, assetLoader.assets.barrelImage);
-
-    let barrelTranslation = new Matrix4().makeTranslation(-5, 2, -5);
-    let barrelScale = new Matrix4().makeScale(0.3, 0.3, 0.3);
-
-    barrelGeometry.worldMatrix.makeIdentity();
-    barrelGeometry.worldMatrix.multiply(barrelTranslation).multiply(barrelScale);
 
     // create white sphere
     whiteSphereGeometry = new WebGLGeometryJSON(gl, phongShaderProgram);
@@ -192,9 +186,8 @@ function updateAndRender() {
     gl.uniform3f(uniforms.cameraPositionUniform, cameraPosition.x, cameraPosition.y, cameraPosition.z);
 
     projectionMatrix.makePerspective(45, aspectRatio, 0.1, 1000);
-    groundGeometry.render(camera, projectionMatrix, phongShaderProgram);
+    bottomWall.render(camera, projectionMatrix, phongShaderProgram);
     sphereGeometry.render(camera, projectionMatrix, phongShaderProgram);
-    barrelGeometry.render(camera, projectionMatrix, phongShaderProgram);
 
     // render white sphere using flat color shaders
     gl.useProgram(flatShaderProgram);

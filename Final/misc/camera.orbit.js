@@ -1,6 +1,6 @@
 /**
- * The OrbitCamera class provides a 3D orbit-style camera system 
- * via mouse inputs to rotate around a target point.  
+ * The OrbitCamera class provides a 3D orbit-style camera system
+ * via mouse inputs to rotate around a target point.
  */
 class OrbitCamera {
     constructor() {
@@ -9,7 +9,7 @@ class OrbitCamera {
         this.yawDegrees = 0;
         this.pitchDegrees = -45;
         this.minDistance = 1;
-        this.maxDistance = 30;
+        this.maxDistance = 100;
         this.zoomScale = 1;
 
         let lastMouseX = 0;
@@ -36,7 +36,7 @@ class OrbitCamera {
             const tether = new Vector4(0, 0, this.minDistance + (this.maxDistance - this.minDistance) * this.zoomScale, 0);
             const yaw = new Matrix4().makeRotationY(this.yawDegrees);
             const pitch = new Matrix4().makeRotationX(this.pitchDegrees);
-            
+
             let transformedTether = pitch.multiplyVector(tether);
             transformedTether = yaw.multiplyVector(transformedTether);
 

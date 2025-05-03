@@ -27,6 +27,7 @@ const originalLightPosition = lightPosition.clone();
 // the shader that will be used by each piece of geometry (they could each use their own shader but in this case it will be the same)
 let phongShaderProgram;
 let flatShaderProgram;
+let flatTextureShaderProgram;
 
 // auto start the app when the html page is ready
 window.onload = window['initializeAndStartRendering'];
@@ -37,6 +38,8 @@ const assetList = [
     { name: 'phongTextFS', url: './shaders/phong.pointlit.fs.glsl', type: 'text' },
     { name: 'flatColorTextVS', url: './shaders/flat.color.vs.glsl', type: 'text'},
     { name: 'flatColorTextFS', url: './shaders/flat.color.fs.glsl', type: 'text'},
+    { name: 'flatTextureTextVS', url: './shaders/flat.texture.vs.glsl', type: 'text'},
+    { name: 'flatTextureTextFS', url: './shaders/flat.texture.fs.glsl', type: 'text'},
     { name: 'sphereJSON', url: './data/sphere.json', type: 'json' },
     { name: 'marbleImage', url: './data/marble.jpg', type: 'image' },
     { name: 'starsImage', url: './data/stars.jpg', type: 'image'}
@@ -110,6 +113,24 @@ function createShaders() {
         worldMatrixUniform: gl.getUniformLocation(flatShaderProgram, "uWorldMatrix"),
         viewMatrixUniform: gl.getUniformLocation(flatShaderProgram, "uViewMatrix"),
         projectionMatrixUniform: gl.getUniformLocation(flatShaderProgram, "uProjectionMatrix"),
+    }
+
+    //Flat Texture Shader
+    const flatTextureVS = assetLoader.assets.flatTextureTextVS;
+    const flatTextureFS = assetLoader.assets.flatTextureTextFS;
+
+    flatTextureShaderProgram = createCompiledAndLinkedShaderProgram(gl, flatTextureVS, flatTextureFS);
+
+    flatTextureShaderProgram.attributes = {
+        vertexPositionAttribute: gl.getAttribLocation(flatTextureShaderProgram, "aVertexPosition"),
+        vertexTexcoordsAttribute: gl.getAttribLocation(flatTextureShaderProgram, "aTexcoords")
+    }
+
+    flatTextureShaderProgram.uniforms = {
+        worldMatrixUniform: gl.getUniformLocation(flatTextureShaderProgram, "uWorldMatrix"),
+        viewMatrixUniform: gl.getUniformLocation(flatTextureShaderProgram, "uViewMatrix"),
+        projectionMatrixUniform: gl.getUniformLocation(flatTextureShaderProgram, "uProjectionMatrix"),
+        textureUniform: gl.getUniformLocation(flatTextureShaderProgram, "uTexture"),
     }
 
 
@@ -250,12 +271,14 @@ function updateAndRender() {
     projectionMatrix.makePerspective(45, aspectRatio, 0.1, 1000);
 
     // Render skybox
-    bottomWall.render(camera, projectionMatrix, phongShaderProgram);
-    topWall.render(camera, projectionMatrix, phongShaderProgram);
-    leftWall.render(camera, projectionMatrix, phongShaderProgram);
-    rightWall.render(camera, projectionMatrix, phongShaderProgram);
-    frontWall.render(camera, projectionMatrix, phongShaderProgram);
-    backWall.render(camera, projectionMatrix, phongShaderProgram);
+    gl.useProgram(flatTextureShaderProgram);
+
+    bottomWall.render(camera, projectionMatrix, flatTextureShaderProgram);
+    topWall.render(camera, projectionMatrix, flatTextureShaderProgram);
+    leftWall.render(camera, projectionMatrix, flatTextureShaderProgram);
+    rightWall.render(camera, projectionMatrix, flatTextureShaderProgram);
+    frontWall.render(camera, projectionMatrix, flatTextureShaderProgram);
+    backWall.render(camera, projectionMatrix, flatTextureShaderProgram);
 
     sphereGeometry.render(camera, projectionMatrix, phongShaderProgram);
 

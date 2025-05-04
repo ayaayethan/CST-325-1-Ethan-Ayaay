@@ -18,6 +18,8 @@ void main(void) {
     float lambert = max(0.0, dot(normalizedLight, normalizedWorldNormal));
     vec3 albedo = texture2D(uTexture, vTexcoords).rgb;
 
+    vec3 ambient = albedo * 0.1;
+
     vec3 diffuseColor = vec3(1.0, 1.0, 1.0) * albedo * lambert;
 
     gl_FragColor = vec4(diffuseColor, 1.0);

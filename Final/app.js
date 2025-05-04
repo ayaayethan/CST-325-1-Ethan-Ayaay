@@ -9,7 +9,7 @@ const time = new Time();
 const camera = new OrbitCamera(appInput);
 const assetLoader = new AssetLoader();
 
-let sphereGeometry = null; // this will be created after loading from a file
+let sun = null; // this will be created after loading from a file
 let whiteSphereGeometry = null;
 
 // walls for skybox
@@ -41,8 +41,8 @@ const assetList = [
     { name: 'flatTextureTextVS', url: './shaders/flat.texture.vs.glsl', type: 'text'},
     { name: 'flatTextureTextFS', url: './shaders/flat.texture.fs.glsl', type: 'text'},
     { name: 'sphereJSON', url: './data/sphere.json', type: 'json' },
-    { name: 'marbleImage', url: './data/marble.jpg', type: 'image' },
-    { name: 'starsImage', url: './data/stars.jpg', type: 'image'}
+    { name: 'starsImage', url: './data/stars.jpg', type: 'image'},
+    { name: 'sunImage', url: './data/sun.jpg', type: 'image'}
 ];
 
 let yaw = 0;
@@ -208,8 +208,8 @@ function createSkyBox() {
 function createScene() {
     createSkyBox();
 
-    sphereGeometry = new WebGLGeometryJSON(gl, phongShaderProgram);
-    sphereGeometry.create(assetLoader.assets.sphereJSON, assetLoader.assets.marbleImage);
+    sun = new WebGLGeometryJSON(gl, phongShaderProgram);
+    sun.create(assetLoader.assets.sphereJSON, assetLoader.assets.sunImage);
 
     // Scaled it down so that the diameter is 3
     let scale = new Matrix4().makeScale(0.03, 0.03, 0.03);
@@ -217,8 +217,8 @@ function createScene() {
     // raise it by the radius to make it sit on the ground
     let translation = new Matrix4().makeTranslation(0, 1.5, 0);
 
-    sphereGeometry.worldMatrix.makeIdentity();
-    sphereGeometry.worldMatrix.multiply(translation).multiply(scale);
+    sun.worldMatrix.makeIdentity();
+    sun.worldMatrix.multiply(translation).multiply(scale);
 
     // create white sphere
     whiteSphereGeometry = new WebGLGeometryJSON(gl, phongShaderProgram);
@@ -280,7 +280,8 @@ function updateAndRender() {
     frontWall.render(camera, projectionMatrix, flatTextureShaderProgram);
     backWall.render(camera, projectionMatrix, flatTextureShaderProgram);
 
-    sphereGeometry.render(camera, projectionMatrix, phongShaderProgram);
+    // render sun
+    sun.render(camera, projectionMatrix, flatTextureShaderProgram);
 
     // render white sphere using flat color shaders
     gl.useProgram(flatShaderProgram);

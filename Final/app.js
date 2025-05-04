@@ -14,6 +14,9 @@ let sun = null;
 let moon = null;
 
 // planets
+const planetScale = 0.02;
+const jupiterScale = 0.03;
+
 let mercury = null;
 let venus = null;
 let earth = null;
@@ -230,8 +233,8 @@ function createPlanets() {
     mercury = new WebGLGeometryJSON(gl, pointLightShaderProgram);
     mercury.create(assetLoader.assets.sphereJSON, assetLoader.assets.mercuryImage);
 
-    let scale = new Matrix4().makeScale(0.03, 0.03, 0.03);
-    let translation = new Matrix4().makeTranslation(10, 0, 0);
+    let scale = new Matrix4().makeScale(planetScale, planetScale, planetScale);
+    let translation = new Matrix4().makeTranslation(13, 0, 0);
 
     mercury.worldMatrix.makeIdentity();
     mercury.worldMatrix.multiply(translation).multiply(scale);
@@ -240,8 +243,8 @@ function createPlanets() {
     venus = new WebGLGeometryJSON(gl, pointLightShaderProgram);
     venus.create(assetLoader.assets.sphereJSON, assetLoader.assets.venusImage);
 
-    scale = new Matrix4().makeScale(0.03, 0.03, 0.03);
-    translation = new Matrix4().makeTranslation(20, 0, 0);
+    scale = new Matrix4().makeScale(planetScale, planetScale, planetScale);
+    translation = new Matrix4().makeTranslation(23, 0, 0);
 
     venus.worldMatrix.makeIdentity();
     venus.worldMatrix.multiply(translation).multiply(scale);
@@ -250,8 +253,8 @@ function createPlanets() {
     earth = new WebGLGeometryJSON(gl, pointLightShaderProgram);
     earth.create(assetLoader.assets.sphereJSON, assetLoader.assets.earthImage);
 
-    scale = new Matrix4().makeScale(0.03, 0.03, 0.03);
-    translation = new Matrix4().makeTranslation(30, 0, 0);
+    scale = new Matrix4().makeScale(planetScale, planetScale, planetScale);
+    translation = new Matrix4().makeTranslation(33, 0, 0);
 
     earth.worldMatrix.makeIdentity();
     earth.worldMatrix.multiply(translation).multiply(scale);
@@ -260,8 +263,8 @@ function createPlanets() {
     mars = new WebGLGeometryJSON(gl, pointLightShaderProgram);
     mars.create(assetLoader.assets.sphereJSON, assetLoader.assets.marsImage);
 
-    scale = new Matrix4().makeScale(0.03, 0.03, 0.03);
-    translation = new Matrix4().makeTranslation(40, 0, 0);
+    scale = new Matrix4().makeScale(planetScale, planetScale, planetScale);
+    translation = new Matrix4().makeTranslation(43, 0, 0);
 
     mars.worldMatrix.makeIdentity();
     mars.worldMatrix.multiply(translation).multiply(scale);
@@ -270,8 +273,8 @@ function createPlanets() {
     jupiter = new WebGLGeometryJSON(gl, pointLightShaderProgram);
     jupiter.create(assetLoader.assets.sphereJSON, assetLoader.assets.jupiterImage);
 
-    scale = new Matrix4().makeScale(0.04, 0.04, 0.04);
-    translation = new Matrix4().makeTranslation(60, 0, 0);
+    scale = new Matrix4().makeScale(jupiterScale, jupiterScale, jupiterScale);
+    translation = new Matrix4().makeTranslation(63, 0, 0);
 
     jupiter.worldMatrix.makeIdentity();
     jupiter.worldMatrix.multiply(translation).multiply(scale);
@@ -280,8 +283,8 @@ function createPlanets() {
     saturn = new WebGLGeometryJSON(gl, pointLightShaderProgram);
     saturn.create(assetLoader.assets.sphereJSON, assetLoader.assets.saturnImage);
 
-    scale = new Matrix4().makeScale(0.03, 0.03, 0.03);
-    translation = new Matrix4().makeTranslation(70, 0, 0);
+    scale = new Matrix4().makeScale(planetScale, planetScale, planetScale);
+    translation = new Matrix4().makeTranslation(73, 0, 0);
 
     saturn.worldMatrix.makeIdentity();
     saturn.worldMatrix.multiply(translation).multiply(scale);
@@ -290,8 +293,8 @@ function createPlanets() {
     uranus = new WebGLGeometryJSON(gl, pointLightShaderProgram);
     uranus.create(assetLoader.assets.sphereJSON, assetLoader.assets.uranusImage);
 
-    scale = new Matrix4().makeScale(0.03, 0.03, 0.03);
-    translation = new Matrix4().makeTranslation(80, 0, 0);
+    scale = new Matrix4().makeScale(planetScale, planetScale, planetScale);
+    translation = new Matrix4().makeTranslation(83, 0, 0);
 
     uranus.worldMatrix.makeIdentity();
     uranus.worldMatrix.multiply(translation).multiply(scale);
@@ -300,7 +303,7 @@ function createPlanets() {
     neptune = new WebGLGeometryJSON(gl, pointLightShaderProgram);
     neptune.create(assetLoader.assets.sphereJSON, assetLoader.assets.neptuneImage);
 
-    scale = new Matrix4().makeScale(0.03, 0.03, 0.03);
+    scale = new Matrix4().makeScale(planetScale, planetScale, planetScale);
     translation = new Matrix4().makeTranslation(90, 0, 0);
 
     neptune.worldMatrix.makeIdentity();
@@ -323,13 +326,14 @@ function createScene() {
     sun.worldMatrix.multiply(translation).multiply(scale);
 }
 
-function rotateLight() {
-    yaw += 0.5;
-    let pitchRotation = new Matrix4().makeRotationX(pitch);
+function rotateSun() {
+    yaw += 0.2;
     let yawRotation = new Matrix4().makeRotationY(yaw);
-    let rotation = yawRotation.multiply(pitchRotation);
+    let scale = new Matrix4().makeScale(0.1, 0.1, 0.1);
+    let translation = new Matrix4().makeTranslation(0, 0, 0);
 
-    lightPosition.set(lightRotation.x, lightRotation.y, lightRotation.z, lightRotation.w)
+    sun.worldMatrix.makeIdentity();
+    sun.worldMatrix.multiply(yawRotation).multiply(translation).multiply(scale);
 }
 
 // -------------------------------------------------------------------------
@@ -338,6 +342,8 @@ function updateAndRender() {
 
     resizeCanvas(gl.canvas);
     const aspectRatio = gl.canvas.width / gl.canvas.height;
+
+    rotateSun();
 
     time.update();
     camera.update(time.deltaTime);

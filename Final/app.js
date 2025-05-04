@@ -33,10 +33,9 @@ let backWall = null;
 
 const projectionMatrix = new Matrix4();
 const lightPosition = new Vector4(0, 0, 0, 0);
-const originalLightPosition = lightPosition.clone();
 
-// the shader that will be used by each piece of geometry (they could each use their own shader but in this case it will be the same)
-let phongShaderProgram;
+// the shaders that will be used by each piece of geometry (they could each use their own shader but in this case it will be the same)
+let pointLightShaderProgram;
 let flatShaderProgram;
 let flatTextureShaderProgram;
 
@@ -45,8 +44,8 @@ window.onload = window['initializeAndStartRendering'];
 
 // List of assets to load
 const assetList = [
-    { name: 'phongTextVS', url: './shaders/phong.vs.glsl', type: 'text' },
-    { name: 'phongTextFS', url: './shaders/phong.pointlit.fs.glsl', type: 'text' },
+    { name: 'pointLitTextVS', url: './shaders/pointlit.vs.glsl', type: 'text' },
+    { name: 'pointLitTextFS', url: './shaders/pointlit.fs.glsl', type: 'text' },
     { name: 'flatColorTextVS', url: './shaders/flat.color.vs.glsl', type: 'text'},
     { name: 'flatColorTextFS', url: './shaders/flat.color.fs.glsl', type: 'text'},
     { name: 'flatTextureTextVS', url: './shaders/flat.texture.vs.glsl', type: 'text'},
@@ -91,24 +90,24 @@ function resizeCanvas(canvas) {
 // -------------------------------------------------------------------------
 function createShaders() {
     // Phong Shader
-    const phongTextVS = assetLoader.assets.phongTextVS;
-    const phongTextFS = assetLoader.assets.phongTextFS;
+    const pointLitTextVS = assetLoader.assets.pointLitTextVS;
+    const pointLitTextFS = assetLoader.assets.pointLitTextFS;
 
-    phongShaderProgram = createCompiledAndLinkedShaderProgram(gl, phongTextVS, phongTextFS);
+    pointLightShaderProgram = createCompiledAndLinkedShaderProgram(gl, pointLitTextVS, pointLitTextFS);
 
-    phongShaderProgram.attributes = {
-        vertexPositionAttribute: gl.getAttribLocation(phongShaderProgram, "aVertexPosition"),
-        vertexNormalsAttribute: gl.getAttribLocation(phongShaderProgram, "aNormal"),
-        vertexTexcoordsAttribute: gl.getAttribLocation(phongShaderProgram, "aTexcoords")
+    pointLightShaderProgram.attributes = {
+        vertexPositionAttribute: gl.getAttribLocation(pointLightShaderProgram, "aVertexPosition"),
+        vertexNormalsAttribute: gl.getAttribLocation(pointLightShaderProgram, "aNormal"),
+        vertexTexcoordsAttribute: gl.getAttribLocation(pointLightShaderProgram, "aTexcoords")
     };
 
-    phongShaderProgram.uniforms = {
-        worldMatrixUniform: gl.getUniformLocation(phongShaderProgram, "uWorldMatrix"),
-        viewMatrixUniform: gl.getUniformLocation(phongShaderProgram, "uViewMatrix"),
-        projectionMatrixUniform: gl.getUniformLocation(phongShaderProgram, "uProjectionMatrix"),
-        lightPositionUniform: gl.getUniformLocation(phongShaderProgram, "uLightPosition"),
-        cameraPositionUniform: gl.getUniformLocation(phongShaderProgram, "uCameraPosition"),
-        textureUniform: gl.getUniformLocation(phongShaderProgram, "uTexture"),
+    pointLightShaderProgram.uniforms = {
+        worldMatrixUniform: gl.getUniformLocation(pointLightShaderProgram, "uWorldMatrix"),
+        viewMatrixUniform: gl.getUniformLocation(pointLightShaderProgram, "uViewMatrix"),
+        projectionMatrixUniform: gl.getUniformLocation(pointLightShaderProgram, "uProjectionMatrix"),
+        lightPositionUniform: gl.getUniformLocation(pointLightShaderProgram, "uLightPosition"),
+        cameraPositionUniform: gl.getUniformLocation(pointLightShaderProgram, "uCameraPosition"),
+        textureUniform: gl.getUniformLocation(pointLightShaderProgram, "uTexture"),
     };
 
     // Flat Color Shader
@@ -150,7 +149,7 @@ function createShaders() {
 
 function createSkyBox() {
     // bottom wall
-    bottomWall = new WebGLGeometryQuad(gl, phongShaderProgram);
+    bottomWall = new WebGLGeometryQuad(gl, flatTextureShaderProgram);
     bottomWall.create(assetLoader.assets.starsImage);
 
     let scale = new Matrix4().makeScale(100.0, 100.0, 100.0);
@@ -161,7 +160,7 @@ function createSkyBox() {
     bottomWall.worldMatrix.multiply(translation).multiply(rotation).multiply(scale);
 
     // top wall
-    topWall = new WebGLGeometryQuad(gl, phongShaderProgram);
+    topWall = new WebGLGeometryQuad(gl, flatTextureShaderProgram);
     topWall.create(assetLoader.assets.starsImage);
 
     scale = new Matrix4().makeScale(100.0, 100.0, 100.0);
@@ -172,7 +171,7 @@ function createSkyBox() {
     topWall.worldMatrix.multiply(translation).multiply(rotation).multiply(scale);
 
     // left wall
-    leftWall = new WebGLGeometryQuad(gl, phongShaderProgram);
+    leftWall = new WebGLGeometryQuad(gl, flatTextureShaderProgram);
     leftWall.create(assetLoader.assets.starsImage);
 
     scale = new Matrix4().makeScale(100.0, 100.0, 100.0);
@@ -183,7 +182,7 @@ function createSkyBox() {
     leftWall.worldMatrix.multiply(translation).multiply(rotation).multiply(scale);
 
     // right wall
-    rightWall = new WebGLGeometryQuad(gl, phongShaderProgram);
+    rightWall = new WebGLGeometryQuad(gl, flatTextureShaderProgram);
     rightWall.create(assetLoader.assets.starsImage);
 
     scale = new Matrix4().makeScale(100.0, 100.0, 100.0);
@@ -194,7 +193,7 @@ function createSkyBox() {
     rightWall.worldMatrix.multiply(translation).multiply(rotation).multiply(scale);
 
     // back wall
-    backWall = new WebGLGeometryQuad(gl, phongShaderProgram);
+    backWall = new WebGLGeometryQuad(gl, flatTextureShaderProgram);
     backWall.create(assetLoader.assets.starsImage);
 
     scale = new Matrix4().makeScale(100.0, 100.0, 100.0);
@@ -205,7 +204,7 @@ function createSkyBox() {
     backWall.worldMatrix.multiply(translation).multiply(rotation).multiply(scale);
 
     // front wall
-    frontWall = new WebGLGeometryQuad(gl, phongShaderProgram);
+    frontWall = new WebGLGeometryQuad(gl, flatTextureShaderProgram);
     frontWall.create(assetLoader.assets.starsImage);
 
     scale = new Matrix4().makeScale(100.0, 100.0, 100.0);
@@ -218,7 +217,7 @@ function createSkyBox() {
 
 function createPlanets() {
     // Mercury
-    mercury = new WebGLGeometryJSON(gl, phongShaderProgram);
+    mercury = new WebGLGeometryJSON(gl, pointLightShaderProgram);
     mercury.create(assetLoader.assets.sphereJSON, assetLoader.assets.mercuryImage);
 
     let scale = new Matrix4().makeScale(0.03, 0.03, 0.03);
@@ -249,10 +248,8 @@ function rotateLight() {
     let pitchRotation = new Matrix4().makeRotationX(pitch);
     let yawRotation = new Matrix4().makeRotationY(yaw);
     let rotation = yawRotation.multiply(pitchRotation);
-    let lightRotation = rotation.multiplyVector(originalLightPosition);
 
     lightPosition.set(lightRotation.x, lightRotation.y, lightRotation.z, lightRotation.w)
-
 }
 
 // -------------------------------------------------------------------------
@@ -272,8 +269,8 @@ function updateAndRender() {
     gl.clearColor(0.707, 0.707, 1, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-    gl.useProgram(phongShaderProgram);
-    const uniforms = phongShaderProgram.uniforms;
+    gl.useProgram(pointLightShaderProgram);
+    const uniforms = pointLightShaderProgram.uniforms;
     const cameraPosition = camera.getPosition();
     gl.uniform3f(uniforms.lightPositionUniform, lightPosition.x, lightPosition.y, lightPosition.z);
     gl.uniform3f(uniforms.cameraPositionUniform, cameraPosition.x, cameraPosition.y, cameraPosition.z);
@@ -294,7 +291,7 @@ function updateAndRender() {
     sun.render(camera, projectionMatrix, flatTextureShaderProgram);
 
     // Render planets
-    gl.useProgram(phongShaderProgram);
-    mercury.render(camera, projectionMatrix, phongShaderProgram);
+    gl.useProgram(pointLightShaderProgram);
+    mercury.render(camera, projectionMatrix, pointLightShaderProgram);
 
 }

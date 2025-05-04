@@ -9,8 +9,19 @@ const time = new Time();
 const camera = new OrbitCamera(appInput);
 const assetLoader = new AssetLoader();
 
-let sun = null; // this will be created after loading from a file
-let whiteSphereGeometry = null;
+// sun and moon
+let sun = null;
+let moon = null;
+
+// planets
+let mercury = null;
+let venus = null;
+let earth = null;
+let mars = null;
+let jupiter = null;
+let saturn = null;
+let uranus = null;
+let neptune = null;
 
 // walls for skybox
 let topWall = null;
@@ -21,7 +32,7 @@ let frontWall = null;
 let backWall = null;
 
 const projectionMatrix = new Matrix4();
-const lightPosition = new Vector4(4, 1.5, 0, 0);
+const lightPosition = new Vector4(0, 0, 0, 0);
 const originalLightPosition = lightPosition.clone();
 
 // the shader that will be used by each piece of geometry (they could each use their own shader but in this case it will be the same)
@@ -42,7 +53,8 @@ const assetList = [
     { name: 'flatTextureTextFS', url: './shaders/flat.texture.fs.glsl', type: 'text'},
     { name: 'sphereJSON', url: './data/sphere.json', type: 'json' },
     { name: 'starsImage', url: './data/stars.jpg', type: 'image'},
-    { name: 'sunImage', url: './data/sun.jpg', type: 'image'}
+    { name: 'sunImage', url: './data/sun.jpg', type: 'image'},
+    { name: 'mercuryImage', url: './data/mercury.jpg', type: 'image'}
 ];
 
 let yaw = 0;
@@ -204,25 +216,32 @@ function createSkyBox() {
     frontWall.worldMatrix.multiply(translation).multiply(rotation).multiply(scale);
 }
 
+function createPlanets() {
+    // Mercury
+    mercury = new WebGLGeometryJSON(gl, phongShaderProgram);
+    mercury.create(assetLoader.assets.sphereJSON, assetLoader.assets.mercuryImage);
+
+    let scale = new Matrix4().makeScale(0.03, 0.03, 0.03);
+    let translation = new Matrix4().makeTranslation(10, 0, 0);
+
+    mercury.worldMatrix.makeIdentity();
+    mercury.worldMatrix.multiply(translation).multiply(scale);
+}
+
 // -------------------------------------------------------------------------
 function createScene() {
     createSkyBox();
+    createPlanets();
 
-    sun = new WebGLGeometryJSON(gl, phongShaderProgram);
+    // create sun
+    sun = new WebGLGeometryJSON(gl, flatTextureShaderProgram);
     sun.create(assetLoader.assets.sphereJSON, assetLoader.assets.sunImage);
 
-    // Scaled it down so that the diameter is 3
-    let scale = new Matrix4().makeScale(0.03, 0.03, 0.03);
-
-    // raise it by the radius to make it sit on the ground
-    let translation = new Matrix4().makeTranslation(0, 1.5, 0);
+    let scale = new Matrix4().makeScale(0.08, 0.08, 0.08);
+    let translation = new Matrix4().makeTranslation(0, 0, 0);
 
     sun.worldMatrix.makeIdentity();
     sun.worldMatrix.multiply(translation).multiply(scale);
-
-    // create white sphere
-    whiteSphereGeometry = new WebGLGeometryJSON(gl, phongShaderProgram);
-    whiteSphereGeometry.create(assetLoader.assets.sphereJSON);
 }
 
 function rotateLight() {
@@ -232,15 +251,8 @@ function rotateLight() {
     let rotation = yawRotation.multiply(pitchRotation);
     let lightRotation = rotation.multiplyVector(originalLightPosition);
 
-    // transformation matrices for sphere
-    let whiteSphereTranslation = new Matrix4().makeTranslation(lightPosition.x, lightPosition.y, lightPosition.z);
-    let whiteSphereScale = new Matrix4().makeScale(0.005, 0.005, 0.005);
-
     lightPosition.set(lightRotation.x, lightRotation.y, lightRotation.z, lightRotation.w)
 
-    // rotate white sphere around
-    whiteSphereGeometry.worldMatrix.makeIdentity();
-    whiteSphereGeometry.worldMatrix.multiply(whiteSphereTranslation).multiply(whiteSphereScale);
 }
 
 // -------------------------------------------------------------------------
@@ -249,8 +261,6 @@ function updateAndRender() {
 
     resizeCanvas(gl.canvas);
     const aspectRatio = gl.canvas.width / gl.canvas.height;
-
-    rotateLight();
 
     time.update();
     camera.update(time.deltaTime);
@@ -283,8 +293,8 @@ function updateAndRender() {
     // render sun
     sun.render(camera, projectionMatrix, flatTextureShaderProgram);
 
-    // render white sphere using flat color shaders
-    gl.useProgram(flatShaderProgram);
-    whiteSphereGeometry.render(camera, projectionMatrix, flatShaderProgram);
+    // Render planets
+    gl.useProgram(phongShaderProgram);
+    mercury.render(camera, projectionMatrix, phongShaderProgram);
 
 }

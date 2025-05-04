@@ -9,7 +9,7 @@ class OrbitCamera {
         this.yawDegrees = 0;
         this.pitchDegrees = -45;
         this.minDistance = 1;
-        this.maxDistance = 100;
+        this.maxDistance = 180;
         this.zoomScale = 1;
 
         let lastMouseX = 0;

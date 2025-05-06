@@ -10,12 +10,15 @@ const camera = new OrbitCamera(appInput);
 const assetLoader = new AssetLoader();
 
 // sun and moon
+const sunScale = 0.1;
+const moonScale = 0.015;
+
 let sun = null;
 let moon = null;
 
 // planets
-const planetScale = 0.02;
-const jupiterScale = 0.03;
+const planetScale = 0.03;
+const jupiterScale = 0.07;
 
 let mercury = null;
 let venus = null;
@@ -27,8 +30,8 @@ let uranus = null;
 let neptune = null;
 
 // walls for skybox
-const skyBoxScale = 200;
-const skyBoxTranslate = 200;
+const skyBoxScale = 100;
+const skyBoxTranslate = 100;
 
 let topWall = null;
 let bottomWall = null;
@@ -320,7 +323,7 @@ function createScene() {
     sun = new WebGLGeometryJSON(gl, flatTextureShaderProgram);
     sun.create(assetLoader.assets.sphereJSON, assetLoader.assets.sunImage);
 
-    let scale = new Matrix4().makeScale(0.1, 0.1, 0.1);
+    let scale = new Matrix4().makeScale(sunScale, sunScale, sunScale);
     let translation = new Matrix4().makeTranslation(0, 0, 0);
 
     sun.worldMatrix.makeIdentity();
@@ -330,8 +333,8 @@ function createScene() {
     moon = new WebGLGeometryJSON(gl, pointLightShaderProgram);
     moon.create(assetLoader.assets.sphereJSON, assetLoader.assets.moonImage);
 
-    scale = new Matrix4().makeScale(0.1, 0.1, 0.1);
-    translation = new Matrix4().makeTranslation(50, 0, 0);
+    scale = new Matrix4().makeScale(moonScale, moonScale, moonScale);
+    translation = new Matrix4().makeTranslation(2, 0, 0);
 
     moon.worldMatrix.makeIdentity();
     moon.worldMatrix.multiply(translation).multiply(scale);
@@ -339,7 +342,7 @@ function createScene() {
 
 function rotateSun() {
     let yawRotation = new Matrix4().makeRotationY(yaw * 0.5);
-    let scale = new Matrix4().makeScale(0.1, 0.1, 0.1);
+    let scale = new Matrix4().makeScale(sunScale, sunScale, sunScale);
     let translation = new Matrix4().makeTranslation(0, 0, 0);
 
     sun.worldMatrix.makeIdentity();
@@ -357,7 +360,7 @@ function rotateAndOrbitPlanets() {
     mercury.worldMatrix.multiply(orbitRotation).multiply(translation).multiply(axisRotation).multiply(scale);
 
     // Venus
-    orbitRotation = new Matrix4().makeRotationY(yaw * 0.8);
+    orbitRotation = new Matrix4().makeRotationY(yaw * 0.732);
     axisRotation = new Matrix4().makeRotationY(yaw);
     scale = new Matrix4().makeScale(planetScale, planetScale, planetScale);
     translation = new Matrix4().makeTranslation(23, 0, 0);
@@ -366,7 +369,7 @@ function rotateAndOrbitPlanets() {
     venus.worldMatrix.multiply(orbitRotation).multiply(translation).multiply(axisRotation).multiply(scale);
 
     // Earth
-    orbitRotation = new Matrix4().makeRotationY(yaw * 0.6);
+    orbitRotation = new Matrix4().makeRotationY(yaw * 0.622);
     axisRotation = new Matrix4().makeRotationY(yaw);
     scale = new Matrix4().makeScale(planetScale, planetScale, planetScale);
     translation = new Matrix4().makeTranslation(33, 0, 0);
@@ -374,8 +377,17 @@ function rotateAndOrbitPlanets() {
     earth.worldMatrix.makeIdentity();
     earth.worldMatrix.multiply(orbitRotation).multiply(translation).multiply(axisRotation).multiply(scale);
 
+    // Moon
+    let moonTranslation = new Matrix4().makeTranslation(4.5, 0, 0);
+    let moonOrbit = new Matrix4().makeRotationY(yaw);
+    let moonRotation = new Matrix4().makeRotationY(yaw * 0.4);
+    scale = new Matrix4().makeScale(moonScale, moonScale, moonScale);
+
+    moon.worldMatrix.makeIdentity();
+    moon.worldMatrix.multiply(orbitRotation).multiply(translation).multiply(moonOrbit).multiply(moonTranslation).multiply(moonRotation).multiply(scale);
+
     // Mars
-    orbitRotation = new Matrix4().makeRotationY(yaw * 0.4);
+    orbitRotation = new Matrix4().makeRotationY(yaw * 0.503);
     axisRotation = new Matrix4().makeRotationY(yaw);
     scale = new Matrix4().makeScale(planetScale, planetScale, planetScale);
     translation = new Matrix4().makeTranslation(43, 0, 0);
@@ -384,7 +396,7 @@ function rotateAndOrbitPlanets() {
     mars.worldMatrix.multiply(orbitRotation).multiply(translation).multiply(axisRotation).multiply(scale);
 
     // Jupiter
-    orbitRotation = new Matrix4().makeRotationY(yaw * 0.2);
+    orbitRotation = new Matrix4().makeRotationY(yaw * 0.273);
     axisRotation = new Matrix4().makeRotationY(yaw);
     scale = new Matrix4().makeScale(jupiterScale, jupiterScale, jupiterScale);
     translation = new Matrix4().makeTranslation(63, 0, 0);
@@ -393,7 +405,7 @@ function rotateAndOrbitPlanets() {
     jupiter.worldMatrix.multiply(orbitRotation).multiply(translation).multiply(axisRotation).multiply(scale);
 
     // Saturn
-    orbitRotation = new Matrix4().makeRotationY(yaw * 0.15);
+    orbitRotation = new Matrix4().makeRotationY(yaw * 0.202);
     axisRotation = new Matrix4().makeRotationY(yaw);
     scale = new Matrix4().makeScale(planetScale, planetScale, planetScale);
     translation = new Matrix4().makeTranslation(73, 0, 0);
@@ -402,7 +414,7 @@ function rotateAndOrbitPlanets() {
     saturn.worldMatrix.multiply(orbitRotation).multiply(translation).multiply(axisRotation).multiply(scale);
 
     // Uranus
-    orbitRotation = new Matrix4().makeRotationY(yaw * 0.1);
+    orbitRotation = new Matrix4().makeRotationY(yaw * 0.142);
     axisRotation = new Matrix4().makeRotationY(yaw);
     scale = new Matrix4().makeScale(planetScale, planetScale, planetScale);
     translation = new Matrix4().makeTranslation(83, 0, 0);
@@ -411,7 +423,7 @@ function rotateAndOrbitPlanets() {
     uranus.worldMatrix.multiply(orbitRotation).multiply(translation).multiply(axisRotation).multiply(scale);
 
     // Neptune
-    orbitRotation = new Matrix4().makeRotationY(yaw * 0.05);
+    orbitRotation = new Matrix4().makeRotationY(yaw * 0.113);
     axisRotation = new Matrix4().makeRotationY(yaw);
     scale = new Matrix4().makeScale(planetScale, planetScale, planetScale);
     translation = new Matrix4().makeTranslation(93, 0, 0);

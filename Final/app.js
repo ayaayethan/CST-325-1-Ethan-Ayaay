@@ -11,7 +11,7 @@ const assetLoader = new AssetLoader();
 
 // sun and moon
 const sunScale = 0.1;
-const moonScale = 0.015;
+const moonScale = 0.01;
 
 let sun = null;
 let moon = null;
@@ -341,7 +341,7 @@ function createScene() {
 }
 
 function rotateSun() {
-    let yawRotation = new Matrix4().makeRotationY(yaw * 0.5);
+    let yawRotation = new Matrix4().makeRotationY(yaw * 0.85);
     let scale = new Matrix4().makeScale(sunScale, sunScale, sunScale);
     let translation = new Matrix4().makeTranslation(0, 0, 0);
 
@@ -378,7 +378,7 @@ function rotateAndOrbitPlanets() {
     earth.worldMatrix.multiply(orbitRotation).multiply(translation).multiply(axisRotation).multiply(scale);
 
     // Moon
-    let moonTranslation = new Matrix4().makeTranslation(4.5, 0, 0);
+    let moonTranslation = new Matrix4().makeTranslation(3.5, 0, 0);
     let moonOrbit = new Matrix4().makeRotationY(yaw);
     let moonRotation = new Matrix4().makeRotationY(yaw * 0.4);
     scale = new Matrix4().makeScale(moonScale, moonScale, moonScale);
@@ -443,8 +443,13 @@ function updateAndRender() {
     rotateSun();
     rotateAndOrbitPlanets();
 
+    // const earthWorldPos = earth.worldMatrix.multiplyVector(new Vector4(0, 0, 0, 1));
+    // camera.cameraTarget = earthWorldPos;
+    // camera.maxDistance = 25;
+
     time.update();
-    camera.update(time.deltaTime);
+    camera.update();
+
 
     // specify what portion of the canvas we want to draw to (all of it, full width and height)
     gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);

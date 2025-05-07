@@ -32,7 +32,7 @@ class OrbitCamera {
         }
 
         // -------------------------------------------------------------------------
-        this.update = function () {
+        this.update = function() {
             const tether = new Vector4(0, 0, this.minDistance + (this.maxDistance - this.minDistance) * this.zoomScale, 0);
             const yaw = new Matrix4().makeRotationY(this.yawDegrees);
             const pitch = new Matrix4().makeRotationX(this.pitchDegrees);
@@ -41,7 +41,7 @@ class OrbitCamera {
             transformedTether = yaw.multiplyVector(transformedTether);
 
             const position = this.cameraTarget.clone().add(transformedTether);
-            this.lookAt(position, new Vector4(0, 0, 0, 1));
+            this.lookAt(position, this.cameraTarget);
         }
 
         // -------------------------------------------------------------------------

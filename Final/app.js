@@ -33,25 +33,48 @@ let planets = [
     { name: 'Neptune', planet: null, asset: 'neptuneImage', translation: 93, scale: planetScale, rotation: 0.113}
 ]
 
-let mercury = null;
-let venus = null;
-let earth = null;
-let mars = null;
-let jupiter = null;
-let saturn = null;
-let uranus = null;
-let neptune = null;
-
 // walls for skybox
 const skyBoxScale = 180;
 const skyBoxTranslate = 180;
 
-let topWall = null;
-let bottomWall = null;
-let leftWall = null;
-let rightWall = null;
-let frontWall = null;
-let backWall = null;
+let walls = [
+    { // bottom
+        wall: null,
+        scale: new Matrix4().makeScale(skyBoxScale, skyBoxScale, skyBoxScale),
+        translation: new Matrix4().makeTranslation(0, -skyBoxTranslate, 0),
+        rotation: new Matrix4().makeRotationX(-90)
+    },
+    { // top
+        wall: null,
+        scale: new Matrix4().makeScale(skyBoxScale, skyBoxScale, skyBoxScale),
+        translation: new Matrix4().makeTranslation(0, skyBoxTranslate, 0),
+        rotation: new Matrix4().makeRotationX(90)
+    },
+    { // left
+        wall: null,
+        scale: new Matrix4().makeScale(skyBoxScale, skyBoxScale, skyBoxScale),
+        translation: new Matrix4().makeTranslation(-skyBoxTranslate, 0, 0),
+        rotation: new Matrix4().makeRotationY(90)
+    },
+    { // right
+        wall: null,
+        scale: new Matrix4().makeScale(skyBoxScale, skyBoxScale, skyBoxScale),
+        translation: new Matrix4().makeTranslation(skyBoxTranslate, 0, 0),
+        rotation: new Matrix4().makeRotationY(-90)
+    },
+    { // front
+        wall: null,
+        scale: new Matrix4().makeScale(skyBoxScale, skyBoxScale, skyBoxScale),
+        translation: new Matrix4().makeTranslation(0, 0, skyBoxTranslate),
+        rotation: new Matrix4().makeRotationY(-180)
+    },
+    { // back
+        wall: null,
+        scale: new Matrix4().makeScale(skyBoxScale, skyBoxScale, skyBoxScale),
+        translation: new Matrix4().makeTranslation(0, 0, -skyBoxTranslate),
+        rotation: new Matrix4().makeRotationY(0)
+    }
+]
 
 const projectionMatrix = new Matrix4();
 const lightPosition = new Vector4(0, 0, 0, 0);
@@ -64,6 +87,7 @@ let flatTextureShaderProgram;
 // auto start the app when the html page is ready
 window.onload = window['initializeAndStartRendering'];
 
+// HTML for dynamically assigning title
 let planetElement;
 let planetNode;
 
@@ -185,71 +209,13 @@ function createShaders() {
 }
 
 function createSkyBox() {
-    // bottom wall
-    bottomWall = new WebGLGeometryQuad(gl, flatTextureShaderProgram);
-    bottomWall.create(assetLoader.assets.starsImage);
+    for (let w of walls) {
+        w.wall = new WebGLGeometryQuad(gl, flatTextureShaderProgram);
+        w.wall.create(assetLoader.assets.starsImage);
 
-    let scale = new Matrix4().makeScale(skyBoxScale, skyBoxScale, skyBoxScale);
-    let rotation = new Matrix4().makeRotationX(-90);
-    let translation = new Matrix4().makeTranslation(0, -skyBoxTranslate, 0);
-
-    bottomWall.worldMatrix.makeIdentity();
-    bottomWall.worldMatrix.multiply(translation).multiply(rotation).multiply(scale);
-
-    // top wall
-    topWall = new WebGLGeometryQuad(gl, flatTextureShaderProgram);
-    topWall.create(assetLoader.assets.starsImage);
-
-    scale = new Matrix4().makeScale(skyBoxScale, skyBoxScale, skyBoxScale);
-    rotation = new Matrix4().makeRotationX(90);
-    translation = new Matrix4().makeTranslation(0, skyBoxTranslate, 0);
-
-    topWall.worldMatrix.makeIdentity();
-    topWall.worldMatrix.multiply(translation).multiply(rotation).multiply(scale);
-
-    // left wall
-    leftWall = new WebGLGeometryQuad(gl, flatTextureShaderProgram);
-    leftWall.create(assetLoader.assets.starsImage);
-
-    scale = new Matrix4().makeScale(skyBoxScale, skyBoxScale, skyBoxScale);
-    rotation = new Matrix4().makeRotationY(90);
-    translation = new Matrix4().makeTranslation(-skyBoxTranslate, 0, 0);
-
-    leftWall.worldMatrix.makeIdentity();
-    leftWall.worldMatrix.multiply(translation).multiply(rotation).multiply(scale);
-
-    // right wall
-    rightWall = new WebGLGeometryQuad(gl, flatTextureShaderProgram);
-    rightWall.create(assetLoader.assets.starsImage);
-
-    scale = new Matrix4().makeScale(skyBoxScale, skyBoxScale, skyBoxScale);
-    rotation = new Matrix4().makeRotationY(-90);
-    translation = new Matrix4().makeTranslation(skyBoxTranslate, 0, 0);
-
-    rightWall.worldMatrix.makeIdentity();
-    rightWall.worldMatrix.multiply(translation).multiply(rotation).multiply(scale);
-
-    // back wall
-    backWall = new WebGLGeometryQuad(gl, flatTextureShaderProgram);
-    backWall.create(assetLoader.assets.starsImage);
-
-    scale = new Matrix4().makeScale(skyBoxScale, skyBoxScale, skyBoxScale);
-    rotation = new Matrix4().makeRotationY(-180);
-    translation = new Matrix4().makeTranslation(0, 0, skyBoxTranslate);
-
-    backWall.worldMatrix.makeIdentity();
-    backWall.worldMatrix.multiply(translation).multiply(rotation).multiply(scale);
-
-    // front wall
-    frontWall = new WebGLGeometryQuad(gl, flatTextureShaderProgram);
-    frontWall.create(assetLoader.assets.starsImage);
-
-    scale = new Matrix4().makeScale(skyBoxScale, skyBoxScale, skyBoxScale);
-    rotation = new Matrix4().makeRotationY(0);
-    translation = new Matrix4().makeTranslation(0, 0, -skyBoxTranslate);
-
-    frontWall.worldMatrix.makeIdentity();
-    frontWall.worldMatrix.multiply(translation).multiply(rotation).multiply(scale);
+        w.wall.worldMatrix.makeIdentity();
+        w.wall.worldMatrix.multiply(w.translation).multiply(w.rotation).multiply(w.scale);
+    }
 }
 
 function createPlanets() {
@@ -394,12 +360,9 @@ function updateAndRender() {
     // Render skybox
     gl.useProgram(flatTextureShaderProgram);
 
-    bottomWall.render(camera, projectionMatrix, flatTextureShaderProgram);
-    topWall.render(camera, projectionMatrix, flatTextureShaderProgram);
-    leftWall.render(camera, projectionMatrix, flatTextureShaderProgram);
-    rightWall.render(camera, projectionMatrix, flatTextureShaderProgram);
-    frontWall.render(camera, projectionMatrix, flatTextureShaderProgram);
-    backWall.render(camera, projectionMatrix, flatTextureShaderProgram);
+    for (let w of walls) {
+        w.wall.render(camera, projectionMatrix, flatTextureShaderProgram);
+    }
 
     // render sun
     sun.render(camera, projectionMatrix, flatTextureShaderProgram);

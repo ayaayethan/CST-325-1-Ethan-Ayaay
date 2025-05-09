@@ -23,14 +23,14 @@ const jupiterScale = 0.07;
 let currPlanet = 0; // Planet index
 
 let planets = [
-    { name: 'mercury', planet: null, asset: 'mercuryImage', translation: 13, scale: planetScale, rotation: 1},
-    { name: 'venus', planet: null, asset: 'venusImage', translation: 23, scale: planetScale, rotation: 0.732},
-    { name: 'earth', planet: null, asset: 'earthImage', translation: 33, scale: planetScale, rotation: 0.622},
-    { name: 'mars', planet: null, asset: 'marsImage', translation: 43, scale: planetScale, rotation: 0.503},
-    { name: 'jupiter', planet: null, asset: 'jupiterImage', translation: 63, scale: jupiterScale, rotation: 0.273},
-    { name: 'saturn', planet: null, asset: 'saturnImage', translation: 73, scale: planetScale, rotation: 0.202},
-    { name: 'uranus', planet: null, asset: 'uranusImage', translation: 83, scale: planetScale, rotation: 0.142},
-    { name: 'neptune', planet: null, asset: 'neptuneImage', translation: 93, scale: planetScale, rotation: 0.113}
+    { name: 'Mercury', planet: null, asset: 'mercuryImage', translation: 13, scale: planetScale, rotation: 1},
+    { name: 'Venus', planet: null, asset: 'venusImage', translation: 23, scale: planetScale, rotation: 0.732},
+    { name: 'Earth', planet: null, asset: 'earthImage', translation: 33, scale: planetScale, rotation: 0.622},
+    { name: 'Mars', planet: null, asset: 'marsImage', translation: 43, scale: planetScale, rotation: 0.503},
+    { name: 'Jupiter', planet: null, asset: 'jupiterImage', translation: 63, scale: jupiterScale, rotation: 0.273},
+    { name: 'Saturn', planet: null, asset: 'saturnImage', translation: 73, scale: planetScale, rotation: 0.202},
+    { name: 'Uranus', planet: null, asset: 'uranusImage', translation: 83, scale: planetScale, rotation: 0.142},
+    { name: 'Neptune', planet: null, asset: 'neptuneImage', translation: 93, scale: planetScale, rotation: 0.113}
 ]
 
 let mercury = null;
@@ -64,6 +64,9 @@ let flatTextureShaderProgram;
 // auto start the app when the html page is ready
 window.onload = window['initializeAndStartRendering'];
 
+let planetElement;
+let planetNode;
+
 // List of assets to load
 const assetList = [
     { name: 'pointLitTextVS', url: './shaders/pointlit.vs.glsl', type: 'text' },
@@ -93,6 +96,10 @@ let pitch = 0;
 async function initializeAndStartRendering() {
     gl = getWebGLContext("webgl-canvas");
     gl.enable(gl.DEPTH_TEST);
+
+    planetElement = document.querySelector("#planet");
+    planetNode = document.createTextNode("");
+    planetElement.appendChild(planetNode);
 
     await assetLoader.loadAssets(assetList);
 
@@ -314,7 +321,7 @@ function rotateAndOrbitPlanets() {
                             .multiply(axisRotation)
                             .multiply(scale);
 
-        if (p.name === 'earth') { // rotate moon
+        if (p.name === 'Earth') { // rotate moon
             let moonTranslation = new Matrix4().makeTranslation(3.5, 0, 0);
             let moonOrbit = new Matrix4().makeRotationY(yaw);
             let moonRotation = new Matrix4().makeRotationY(yaw * 0.4);
@@ -332,13 +339,16 @@ function rotateAndOrbitPlanets() {
 }
 
 function updateCamera() {
-    if (currPlanet === 0) { // Display entire solar system
+    if (currPlanet === 0) { // Point camera at entire solar system
         camera.cameraTarget = new Vector4(0, 0, 0, 1);
         camera.maxDistance = 100;
+        planetNode.nodeValue = "Solar System";
     } else {
-        const worldPosition = planets[currPlanet - 1].planet.worldMatrix.multiplyVector(new Vector4(0, 0, 0, 1));
+        const p = planets[currPlanet - 1];
+        const worldPosition = p.planet.worldMatrix.multiplyVector(new Vector4(0, 0, 0, 1));
         camera.cameraTarget = worldPosition;
         camera.maxDistance = 25;
+        planetNode.nodeValue = p.name;
     }
 
     camera.update();

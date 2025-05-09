@@ -43,8 +43,8 @@ let uranus = null;
 let neptune = null;
 
 // walls for skybox
-const skyBoxScale = 100;
-const skyBoxTranslate = 100;
+const skyBoxScale = 180;
+const skyBoxTranslate = 180;
 
 let topWall = null;
 let bottomWall = null;
@@ -331,6 +331,19 @@ function rotateAndOrbitPlanets() {
     }
 }
 
+function updateCamera() {
+    if (currPlanet === 0) { // Display entire solar system
+        camera.cameraTarget = new Vector4(0, 0, 0, 1);
+        camera.maxDistance = 100;
+    } else {
+        const worldPosition = planets[currPlanet - 1].planet.worldMatrix.multiplyVector(new Vector4(0, 0, 0, 1));
+        camera.cameraTarget = worldPosition;
+        camera.maxDistance = 25;
+    }
+
+    camera.update();
+}
+
 // -------------------------------------------------------------------------
 function updateAndRender() {
     requestAnimationFrame(updateAndRender);
@@ -343,20 +356,14 @@ function updateAndRender() {
     rotateAndOrbitPlanets();
 
     if (appInput.isKeyPressed('a')) {
-        currPlanet = (currPlanet - 1 + 10) % 10;
+        currPlanet = (currPlanet - 1 + 9) % 9;
     }
     if (appInput.isKeyPressed('d')) {
-        currPlanet = (currPlanet + 1) % 10;
+        currPlanet = (currPlanet + 1) % 9;
     }
 
-    console.log(currPlanet)
-
-    // const earthWorldPos = earth.worldMatrix.multiplyVector(new Vector4(0, 0, 0, 1));
-    // camera.cameraTarget = earthWorldPos;
-    // camera.maxDistance = 25;
-
     time.update();
-    camera.update();
+    updateCamera();
 
 
     // specify what portion of the canvas we want to draw to (all of it, full width and height)

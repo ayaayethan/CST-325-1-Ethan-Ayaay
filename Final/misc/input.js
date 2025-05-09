@@ -3,8 +3,8 @@
 class Input {
     // --------------------------------------------------------------------------
     constructor() {
-        this.keysDown = {};
-        this.keysPressed = {};
+        this.keysDown = {}; // Keys currently being held down
+        this.keysPressed = {}; // Keys that have been pressed
 
         window.addEventListener('keydown', (e) => {
             if (!this.keysDown[e.key]) {

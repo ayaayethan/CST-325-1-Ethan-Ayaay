@@ -20,6 +20,8 @@ let moon = null;
 const planetScale = 0.03;
 const jupiterScale = 0.07;
 
+let currPlanet = 0; // Planet index
+
 let planets = [
     { name: 'mercury', planet: null, asset: 'mercuryImage', translation: 13, scale: planetScale, rotation: 1},
     { name: 'venus', planet: null, asset: 'venusImage', translation: 23, scale: planetScale, rotation: 0.732},
@@ -340,6 +342,15 @@ function updateAndRender() {
     rotateSun();
     rotateAndOrbitPlanets();
 
+    if (appInput.isKeyPressed('a')) {
+        currPlanet = (currPlanet - 1 + 10) % 10;
+    }
+    if (appInput.isKeyPressed('d')) {
+        currPlanet = (currPlanet + 1) % 10;
+    }
+
+    console.log(currPlanet)
+
     // const earthWorldPos = earth.worldMatrix.multiplyVector(new Vector4(0, 0, 0, 1));
     // camera.cameraTarget = earthWorldPos;
     // camera.maxDistance = 25;
@@ -384,4 +395,6 @@ function updateAndRender() {
     for (let p of planets) {
         p.planet.render(camera, projectionMatrix, pointLightShaderProgram);
     }
+
+    appInput.update();
 }

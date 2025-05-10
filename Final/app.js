@@ -34,45 +34,51 @@ let planets = [
 ]
 
 // walls for skybox
-const skyBoxScale = 180;
-const skyBoxTranslate = 180;
+const skyBoxScale = 500;
+const skyBoxTranslate = 500;
 
 let walls = [
     { // bottom
         wall: null,
         scale: new Matrix4().makeScale(skyBoxScale, skyBoxScale, skyBoxScale),
         translation: new Matrix4().makeTranslation(0, -skyBoxTranslate, 0),
-        rotation: new Matrix4().makeRotationX(-90)
+        rotation: new Matrix4().makeRotationX(-90),
+        texture: "starsBottom"
     },
     { // top
         wall: null,
         scale: new Matrix4().makeScale(skyBoxScale, skyBoxScale, skyBoxScale),
         translation: new Matrix4().makeTranslation(0, skyBoxTranslate, 0),
-        rotation: new Matrix4().makeRotationX(90)
+        rotation: new Matrix4().makeRotationX(90),
+        texture: "starsTop"
     },
     { // left
         wall: null,
         scale: new Matrix4().makeScale(skyBoxScale, skyBoxScale, skyBoxScale),
         translation: new Matrix4().makeTranslation(-skyBoxTranslate, 0, 0),
-        rotation: new Matrix4().makeRotationY(90)
+        rotation: new Matrix4().makeRotationY(90),
+        texture: "starsLeft"
     },
     { // right
         wall: null,
         scale: new Matrix4().makeScale(skyBoxScale, skyBoxScale, skyBoxScale),
         translation: new Matrix4().makeTranslation(skyBoxTranslate, 0, 0),
-        rotation: new Matrix4().makeRotationY(-90)
+        rotation: new Matrix4().makeRotationY(-90),
+        texture: "starsRight"
     },
     { // front
         wall: null,
         scale: new Matrix4().makeScale(skyBoxScale, skyBoxScale, skyBoxScale),
         translation: new Matrix4().makeTranslation(0, 0, skyBoxTranslate),
-        rotation: new Matrix4().makeRotationY(-180)
+        rotation: new Matrix4().makeRotationY(-180),
+        texture: "starsFront"
     },
     { // back
         wall: null,
         scale: new Matrix4().makeScale(skyBoxScale, skyBoxScale, skyBoxScale),
         translation: new Matrix4().makeTranslation(0, 0, -skyBoxTranslate),
-        rotation: new Matrix4().makeRotationY(0)
+        rotation: new Matrix4().makeRotationY(0),
+        texture: "starsBack"
     }
 ]
 
@@ -100,7 +106,6 @@ const assetList = [
     { name: 'flatTextureTextVS', url: './shaders/flat.texture.vs.glsl', type: 'text'},
     { name: 'flatTextureTextFS', url: './shaders/flat.texture.fs.glsl', type: 'text'},
     { name: 'sphereJSON', url: './data/sphere.json', type: 'json' },
-    { name: 'starsImage', url: './data/stars.jpg', type: 'image'},
     { name: 'sunImage', url: './data/sun.jpg', type: 'image'},
     { name: 'mercuryImage', url: './data/mercury.jpg', type: 'image'},
     { name: 'venusImage', url: './data/venus.jpg', type: 'image'},
@@ -110,7 +115,13 @@ const assetList = [
     { name: 'saturnImage', url: './data/saturn.jpg', type: 'image'},
     { name: 'uranusImage', url: './data/uranus.jpg', type: 'image'},
     { name: 'neptuneImage', url: './data/neptune.jpg', type: 'image'},
-    { name: 'moonImage', url: './data/moon.jpg', type: 'image'}
+    { name: 'moonImage', url: './data/moon.jpg', type: 'image'},
+    { name: 'starsBack', url: './data/starsback.png', type: 'image'},
+    { name: 'starsFront', url: './data/starsfront.png', type: 'image'},
+    { name: 'starsLeft', url: './data/starsleft.png', type: 'image'},
+    { name: 'starsRight', url: './data/starsright.png', type: 'image'},
+    { name: 'starsTop', url: './data/starstop.png', type: 'image'},
+    { name: 'starsBottom', url: './data/starsbottom.png', type: 'image'}
 ];
 
 let yaw = 0;
@@ -122,7 +133,7 @@ async function initializeAndStartRendering() {
     gl.enable(gl.DEPTH_TEST);
 
     planetElement = document.querySelector("#planet");
-    planetNode = document.createTextNode("");
+    planetNode = document.createTextNode("Solar System");
     planetElement.appendChild(planetNode);
 
     await assetLoader.loadAssets(assetList);
@@ -211,7 +222,7 @@ function createShaders() {
 function createSkyBox() {
     for (let w of walls) {
         w.wall = new WebGLGeometryQuad(gl, flatTextureShaderProgram);
-        w.wall.create(assetLoader.assets.starsImage);
+        w.wall.create(assetLoader.assets[w.texture]);
 
         w.wall.worldMatrix.makeIdentity();
         w.wall.worldMatrix.multiply(w.translation).multiply(w.rotation).multiply(w.scale);

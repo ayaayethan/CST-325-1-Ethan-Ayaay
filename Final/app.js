@@ -33,6 +33,9 @@ let planets = [
     { name: 'Neptune', planet: null, asset: 'neptuneImage', translation: 93, scale: planetScale, rotation: 0.113}
 ]
 
+let clouds = null;
+let cloudScale = planetScale + 0.0006;
+
 // walls for skybox
 const skyBoxScale = 500;
 const skyBoxTranslate = 500;
@@ -121,7 +124,8 @@ const assetList = [
     { name: 'starsLeft', url: './data/starsleft.png', type: 'image'},
     { name: 'starsRight', url: './data/starsright.png', type: 'image'},
     { name: 'starsTop', url: './data/starstop.png', type: 'image'},
-    { name: 'starsBottom', url: './data/starsbottom.png', type: 'image'}
+    { name: 'starsBottom', url: './data/starsbottom.png', type: 'image'},
+    { name: 'cloudsImage', url: './data/clouds.jpg', type: 'image'}
 ];
 
 let yaw = 0;
@@ -269,6 +273,14 @@ function createScene() {
 
     moon.worldMatrix.makeIdentity();
     moon.worldMatrix.multiply(translation).multiply(scale);
+
+    // create earth clouds
+    clouds = new WebGLGeometryJSON(gl, pointLightShaderProgram);
+    clouds.create(assetLoader.assets.sphereJSON, assetLoader.assets.cloudsImage);
+
+    scale = new Matrix4().makeScale(cloudScale, cloudScale, cloudScale);
+    clouds.worldMatrix.multiply(planets[2].planet.worldMatrix);
+
 }
 
 function rotateSun() {
@@ -298,7 +310,7 @@ function rotateAndOrbitPlanets() {
                             .multiply(axisRotation)
                             .multiply(scale);
 
-        if (p.name === 'Earth') { // rotate moon
+        if (p.name === 'Earth') { // rotate moon and clouds
             let moonTranslation = new Matrix4().makeTranslation(3.5, 0, 0);
             let moonOrbit = new Matrix4().makeRotationY(yaw);
             let moonRotation = new Matrix4().makeRotationY(yaw * 0.4);
@@ -311,6 +323,14 @@ function rotateAndOrbitPlanets() {
                             .multiply(moonTranslation)
                             .multiply(moonRotation)
                             .multiply(scale);
+
+            scale = new Matrix4().makeScale(cloudScale, cloudScale, cloudScale);
+
+            clouds.worldMatrix.makeIdentity();
+            clouds.worldMatrix.multiply(orbitRotation)
+                              .multiply(translation)
+                              .multiply(axisRotation)
+                              .multiply(scale);
         }
     }
 }
@@ -386,6 +406,8 @@ function updateAndRender() {
     for (let p of planets) {
         p.planet.render(camera, projectionMatrix, pointLightShaderProgram);
     }
+
+    clouds.render(camera, projectionMatrix, pointLightShaderProgram);
 
     appInput.update();
 }

@@ -34,7 +34,7 @@ let planets = [
 ]
 
 let clouds = null;
-let cloudScale = planetScale + 0.0006;
+let cloudScale = planetScale + 0.001;
 
 // walls for skybox
 const skyBoxScale = 500;
@@ -184,6 +184,7 @@ function createShaders() {
         lightPositionUniform: gl.getUniformLocation(pointLightShaderProgram, "uLightPosition"),
         cameraPositionUniform: gl.getUniformLocation(pointLightShaderProgram, "uCameraPosition"),
         textureUniform: gl.getUniformLocation(pointLightShaderProgram, "uTexture"),
+        alphaUniform: gl.getUniformLocation(pointLightShaderProgram, "uAlpha")
     };
 
     // Flat Color Shader
@@ -219,8 +220,6 @@ function createShaders() {
         projectionMatrixUniform: gl.getUniformLocation(flatTextureShaderProgram, "uProjectionMatrix"),
         textureUniform: gl.getUniformLocation(flatTextureShaderProgram, "uTexture"),
     }
-
-
 }
 
 function createSkyBox() {
@@ -246,6 +245,8 @@ function createPlanets() {
 
         p.planet.worldMatrix.makeIdentity();
         p.planet.worldMatrix.multiply(translation).multiply(scale);
+
+        p.alpha = 1.0;
     }
 }
 
@@ -280,6 +281,8 @@ function createScene() {
 
     scale = new Matrix4().makeScale(cloudScale, cloudScale, cloudScale);
     clouds.worldMatrix.multiply(planets[2].planet.worldMatrix);
+
+    clouds.alpha = 0.5;
 
 }
 
@@ -407,7 +410,12 @@ function updateAndRender() {
         p.planet.render(camera, projectionMatrix, pointLightShaderProgram);
     }
 
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
     clouds.render(camera, projectionMatrix, pointLightShaderProgram);
+
+    gl.disable(gl.BLEND);
 
     appInput.update();
 }

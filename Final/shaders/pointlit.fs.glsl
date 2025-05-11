@@ -5,6 +5,7 @@ precision mediump float;
 uniform vec3 uLightPosition;
 uniform vec3 uCameraPosition;
 uniform sampler2D uTexture;
+uniform float uAlpha;
 
 varying vec2 vTexcoords;
 varying vec3 vWorldNormal;
@@ -22,6 +23,6 @@ void main(void) {
 
     vec3 diffuseColor = vec3(1.0, 1.0, 1.0) * albedo * lambert;
 
-    gl_FragColor = vec4(diffuseColor, 1.0);
+    gl_FragColor = vec4(diffuseColor, uAlpha);
 }
 

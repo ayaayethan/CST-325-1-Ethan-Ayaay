@@ -33,7 +33,7 @@ let planets = [
     { name: 'Neptune', planet: null, asset: 'neptuneImage', translation: 93, scale: planetScale, rotation: 0.113}
 ]
 
-let earthTilt = 2.5;
+let earthTilt = 3;
 
 let clouds = null;
 let venusAt = null;
@@ -116,6 +116,7 @@ const assetList = [
     { name: 'mercuryImage', url: './data/mercury.jpg', type: 'image'},
     { name: 'venusImage', url: './data/venus.jpg', type: 'image'},
     { name: 'earthImage', url: './data/earth.jpg', type: 'image'},
+    { name: 'earthNightImage', url: './data/earthnight.jpg', type: 'image'},
     { name: 'marsImage', url: './data/mars.jpg', type: 'image'},
     { name: 'jupiterImage', url: './data/jupiter.jpg', type: 'image'},
     { name: 'saturnImage', url: './data/saturn.jpg', type: 'image'},
@@ -188,6 +189,8 @@ function createShaders() {
         lightPositionUniform: gl.getUniformLocation(pointLightShaderProgram, "uLightPosition"),
         cameraPositionUniform: gl.getUniformLocation(pointLightShaderProgram, "uCameraPosition"),
         textureUniform: gl.getUniformLocation(pointLightShaderProgram, "uTexture"),
+        textureUniform2: gl.getUniformLocation(pointLightShaderProgram, "uTexture2"),
+        hasTexture2: gl.getUniformLocation(pointLightShaderProgram, "uHasTexture2"),
         alphaUniform: gl.getUniformLocation(pointLightShaderProgram, "uAlpha")
     };
 
@@ -242,7 +245,12 @@ function createPlanets() {
 
     for (let p of planets) {
         p.planet = new WebGLGeometryJSON(gl, pointLightShaderProgram);
-        p.planet.create(assetLoader.assets.sphereJSON, assetLoader.assets[p.asset]);
+
+        if (p.name === 'Earth') { // If planet is earth, pass in night texture
+            p.planet.create(assetLoader.assets.sphereJSON, assetLoader.assets["earthImage"], assetLoader.assets["earthNightImage"]);
+        } else {
+            p.planet.create(assetLoader.assets.sphereJSON, assetLoader.assets[p.asset]);
+        }
 
         scale = new Matrix4().makeScale(p.scale, p.scale, p.scale);
         translation = new Matrix4().makeTranslation(p.translation, 0, 0);
@@ -250,9 +258,7 @@ function createPlanets() {
         p.planet.worldMatrix.makeIdentity();
         p.planet.worldMatrix.multiply(translation).multiply(scale);
 
-        p.alpha = 1.0;
-
-        if (p.name === 'Earth') { // pitch
+        if (p.name === 'Earth') { // tilt earth on its axis
             p.planet.worldMatrix.multiply(new Matrix4().makeRotationX(earthTilt));
         }
     }
@@ -330,9 +336,8 @@ function rotateAndOrbitPlanets() {
                             .multiply(scale);
 
         if (p.name === 'Earth') { // rotate moon and clouds
-            if (p.name === 'Earth') { // pitch
-                p.planet.worldMatrix.multiply(new Matrix4().makeRotationX(earthTilt));
-            }
+            // pitch earth off axis
+            p.planet.worldMatrix.multiply(new Matrix4().makeRotationX(earthTilt));
 
             let moonTranslation = new Matrix4().makeTranslation(3.5, 0, 0);
             let moonOrbit = new Matrix4().makeRotationY(yaw);

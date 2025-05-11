@@ -25,9 +25,9 @@ void main(void) {
         vec4 dayTex = texture2D(uTexture, vTexcoords);
         vec4 nightTex = texture2D(uTexture2, vTexcoords);
 
-        float blend = smoothstep(0.0, 1.5, lambert);
+        float blend = smoothstep(0.0, 1.5, lambert); // smoothstep to blend textures
 
-        gl_FragColor = mix(nightTex, dayTex, blend);
+        gl_FragColor = mix(nightTex, dayTex, blend); // mix together
     } else {
         vec3 tex = texture2D(uTexture, vTexcoords).rgb;
         vec3 ambient = tex * 0.1;

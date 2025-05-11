@@ -1,3 +1,5 @@
+// Ethan Ayaay
+
 'use strict'
 
 let gl;
@@ -7,33 +9,123 @@ const time = new Time();
 const camera = new OrbitCamera(appInput);
 const assetLoader = new AssetLoader();
 
-let sphereGeometry = null; // this will be created after loading from a file
-let groundGeometry = null;
-let barrelGeometry = null;
-let whiteSphereGeometry = null;
+// sun and moon
+const sunScale = 0.1;
+const moonScale = 0.01;
+
+let sun = null;
+let moon = null;
+
+// planets
+const planetScale = 0.03;
+const jupiterScale = 0.07;
+
+let currPlanet = 0; // Planet index
+
+let planets = [
+    { name: 'Mercury', planet: null, asset: 'mercuryImage', translation: 13, scale: planetScale, rotation: 1},
+    { name: 'Venus', planet: null, asset: 'venusImage', translation: 23, scale: planetScale, rotation: 0.732},
+    { name: 'Earth', planet: null, asset: 'earthImage', translation: 33, scale: planetScale, rotation: 0.622},
+    { name: 'Mars', planet: null, asset: 'marsImage', translation: 43, scale: planetScale, rotation: 0.503},
+    { name: 'Jupiter', planet: null, asset: 'jupiterImage', translation: 63, scale: jupiterScale, rotation: 0.273},
+    { name: 'Saturn', planet: null, asset: 'saturnImage', translation: 73, scale: planetScale, rotation: 0.202},
+    { name: 'Uranus', planet: null, asset: 'uranusImage', translation: 83, scale: planetScale, rotation: 0.142},
+    { name: 'Neptune', planet: null, asset: 'neptuneImage', translation: 93, scale: planetScale, rotation: 0.113}
+]
+
+let clouds = null;
+let cloudScale = planetScale + 0.001;
+
+// walls for skybox
+const skyBoxScale = 500;
+const skyBoxTranslate = 500;
+
+let walls = [
+    { // bottom
+        wall: null,
+        scale: new Matrix4().makeScale(skyBoxScale, skyBoxScale, skyBoxScale),
+        translation: new Matrix4().makeTranslation(0, -skyBoxTranslate, 0),
+        rotation: new Matrix4().makeRotationX(-90),
+        texture: "starsBottom"
+    },
+    { // top
+        wall: null,
+        scale: new Matrix4().makeScale(skyBoxScale, skyBoxScale, skyBoxScale),
+        translation: new Matrix4().makeTranslation(0, skyBoxTranslate, 0),
+        rotation: new Matrix4().makeRotationX(90),
+        texture: "starsTop"
+    },
+    { // left
+        wall: null,
+        scale: new Matrix4().makeScale(skyBoxScale, skyBoxScale, skyBoxScale),
+        translation: new Matrix4().makeTranslation(-skyBoxTranslate, 0, 0),
+        rotation: new Matrix4().makeRotationY(90),
+        texture: "starsLeft"
+    },
+    { // right
+        wall: null,
+        scale: new Matrix4().makeScale(skyBoxScale, skyBoxScale, skyBoxScale),
+        translation: new Matrix4().makeTranslation(skyBoxTranslate, 0, 0),
+        rotation: new Matrix4().makeRotationY(-90),
+        texture: "starsRight"
+    },
+    { // front
+        wall: null,
+        scale: new Matrix4().makeScale(skyBoxScale, skyBoxScale, skyBoxScale),
+        translation: new Matrix4().makeTranslation(0, 0, skyBoxTranslate),
+        rotation: new Matrix4().makeRotationY(-180),
+        texture: "starsFront"
+    },
+    { // back
+        wall: null,
+        scale: new Matrix4().makeScale(skyBoxScale, skyBoxScale, skyBoxScale),
+        translation: new Matrix4().makeTranslation(0, 0, -skyBoxTranslate),
+        rotation: new Matrix4().makeRotationY(0),
+        texture: "starsBack"
+    }
+]
 
 const projectionMatrix = new Matrix4();
-const lightPosition = new Vector4(4, 1.5, 0, 0);
-const originalLightPosition = lightPosition.clone();
+const lightPosition = new Vector4(0, 0, 0, 0);
 
-// the shader that will be used by each piece of geometry (they could each use their own shader but in this case it will be the same)
-let phongShaderProgram;
+// the shaders that will be used by each piece of geometry (they could each use their own shader but in this case it will be the same)
+let pointLightShaderProgram;
 let flatShaderProgram;
+let flatTextureShaderProgram;
 
 // auto start the app when the html page is ready
 window.onload = window['initializeAndStartRendering'];
 
+// HTML for dynamically assigning title
+let planetElement;
+let planetNode;
+
 // List of assets to load
 const assetList = [
-    { name: 'phongTextVS', url: './shaders/phong.vs.glsl', type: 'text' },
-    { name: 'phongTextFS', url: './shaders/phong.pointlit.fs.glsl', type: 'text' },
+    { name: 'pointLitTextVS', url: './shaders/pointlit.vs.glsl', type: 'text' },
+    { name: 'pointLitTextFS', url: './shaders/pointlit.fs.glsl', type: 'text' },
     { name: 'flatColorTextVS', url: './shaders/flat.color.vs.glsl', type: 'text'},
     { name: 'flatColorTextFS', url: './shaders/flat.color.fs.glsl', type: 'text'},
+    { name: 'flatTextureTextVS', url: './shaders/flat.texture.vs.glsl', type: 'text'},
+    { name: 'flatTextureTextFS', url: './shaders/flat.texture.fs.glsl', type: 'text'},
     { name: 'sphereJSON', url: './data/sphere.json', type: 'json' },
-    { name: 'marbleImage', url: './data/marble.jpg', type: 'image' },
-    { name: 'crackedMudImage', url: './data/crackedmud.png', type: 'image' },
-    { name: 'barrelJSON', url: './data/barrel.json', type: 'json'},
-    { name: 'barrelImage', url: './data/barrel.png', type: 'image'}
+    { name: 'sunImage', url: './data/sun.jpg', type: 'image'},
+    { name: 'mercuryImage', url: './data/mercury.jpg', type: 'image'},
+    { name: 'venusImage', url: './data/venus.jpg', type: 'image'},
+    { name: 'earthImage', url: './data/earth.jpg', type: 'image'},
+    { name: 'marsImage', url: './data/mars.jpg', type: 'image'},
+    { name: 'jupiterImage', url: './data/jupiter.jpg', type: 'image'},
+    { name: 'saturnImage', url: './data/saturn.jpg', type: 'image'},
+    { name: 'uranusImage', url: './data/uranus.jpg', type: 'image'},
+    { name: 'neptuneImage', url: './data/neptune.jpg', type: 'image'},
+    { name: 'moonImage', url: './data/moon.jpg', type: 'image'},
+    { name: 'starsBack', url: './data/starsback.png', type: 'image'},
+    { name: 'starsFront', url: './data/starsfront.png', type: 'image'},
+    { name: 'starsLeft', url: './data/starsleft.png', type: 'image'},
+    { name: 'starsRight', url: './data/starsright.png', type: 'image'},
+    { name: 'starsTop', url: './data/starstop.png', type: 'image'},
+    { name: 'starsBottom', url: './data/starsbottom.png', type: 'image'},
+    { name: 'cloudsImage', url: './data/clouds.jpg', type: 'image'}
 ];
 
 let yaw = 0;
@@ -44,6 +136,10 @@ async function initializeAndStartRendering() {
     gl = getWebGLContext("webgl-canvas");
     gl.enable(gl.DEPTH_TEST);
 
+    planetElement = document.querySelector("#planet");
+    planetNode = document.createTextNode("Solar System");
+    planetElement.appendChild(planetNode);
+
     await assetLoader.loadAssets(assetList);
 
     createShaders();
@@ -52,27 +148,43 @@ async function initializeAndStartRendering() {
     updateAndRender();
 }
 
+// function to resize our webGL canvas dynamically
+function resizeCanvas(canvas) {
+    const displayWidth = canvas.clientWidth;
+    const displayHeight = canvas.clientHeight;
+
+    const needResize = canvas.width !== displayWidth || canvas.height !== displayHeight;
+
+    if (needResize) {
+        canvas.width = displayWidth;
+        canvas.height = displayHeight;
+    }
+
+    return needResize;
+}
+
 // -------------------------------------------------------------------------
 function createShaders() {
     // Phong Shader
-    const phongTextVS = assetLoader.assets.phongTextVS;
-    const phongTextFS = assetLoader.assets.phongTextFS;
+    const pointLitTextVS = assetLoader.assets.pointLitTextVS;
+    const pointLitTextFS = assetLoader.assets.pointLitTextFS;
 
-    phongShaderProgram = createCompiledAndLinkedShaderProgram(gl, phongTextVS, phongTextFS);
+    pointLightShaderProgram = createCompiledAndLinkedShaderProgram(gl, pointLitTextVS, pointLitTextFS);
 
-    phongShaderProgram.attributes = {
-        vertexPositionAttribute: gl.getAttribLocation(phongShaderProgram, "aVertexPosition"),
-        vertexNormalsAttribute: gl.getAttribLocation(phongShaderProgram, "aNormal"),
-        vertexTexcoordsAttribute: gl.getAttribLocation(phongShaderProgram, "aTexcoords")
+    pointLightShaderProgram.attributes = {
+        vertexPositionAttribute: gl.getAttribLocation(pointLightShaderProgram, "aVertexPosition"),
+        vertexNormalsAttribute: gl.getAttribLocation(pointLightShaderProgram, "aNormal"),
+        vertexTexcoordsAttribute: gl.getAttribLocation(pointLightShaderProgram, "aTexcoords")
     };
 
-    phongShaderProgram.uniforms = {
-        worldMatrixUniform: gl.getUniformLocation(phongShaderProgram, "uWorldMatrix"),
-        viewMatrixUniform: gl.getUniformLocation(phongShaderProgram, "uViewMatrix"),
-        projectionMatrixUniform: gl.getUniformLocation(phongShaderProgram, "uProjectionMatrix"),
-        lightPositionUniform: gl.getUniformLocation(phongShaderProgram, "uLightPosition"),
-        cameraPositionUniform: gl.getUniformLocation(phongShaderProgram, "uCameraPosition"),
-        textureUniform: gl.getUniformLocation(phongShaderProgram, "uTexture"),
+    pointLightShaderProgram.uniforms = {
+        worldMatrixUniform: gl.getUniformLocation(pointLightShaderProgram, "uWorldMatrix"),
+        viewMatrixUniform: gl.getUniformLocation(pointLightShaderProgram, "uViewMatrix"),
+        projectionMatrixUniform: gl.getUniformLocation(pointLightShaderProgram, "uProjectionMatrix"),
+        lightPositionUniform: gl.getUniformLocation(pointLightShaderProgram, "uLightPosition"),
+        cameraPositionUniform: gl.getUniformLocation(pointLightShaderProgram, "uCameraPosition"),
+        textureUniform: gl.getUniformLocation(pointLightShaderProgram, "uTexture"),
+        alphaUniform: gl.getUniformLocation(pointLightShaderProgram, "uAlpha")
     };
 
     // Flat Color Shader
@@ -91,98 +203,219 @@ function createShaders() {
         projectionMatrixUniform: gl.getUniformLocation(flatShaderProgram, "uProjectionMatrix"),
     }
 
+    //Flat Texture Shader
+    const flatTextureVS = assetLoader.assets.flatTextureTextVS;
+    const flatTextureFS = assetLoader.assets.flatTextureTextFS;
 
+    flatTextureShaderProgram = createCompiledAndLinkedShaderProgram(gl, flatTextureVS, flatTextureFS);
+
+    flatTextureShaderProgram.attributes = {
+        vertexPositionAttribute: gl.getAttribLocation(flatTextureShaderProgram, "aVertexPosition"),
+        vertexTexcoordsAttribute: gl.getAttribLocation(flatTextureShaderProgram, "aTexcoords")
+    }
+
+    flatTextureShaderProgram.uniforms = {
+        worldMatrixUniform: gl.getUniformLocation(flatTextureShaderProgram, "uWorldMatrix"),
+        viewMatrixUniform: gl.getUniformLocation(flatTextureShaderProgram, "uViewMatrix"),
+        projectionMatrixUniform: gl.getUniformLocation(flatTextureShaderProgram, "uProjectionMatrix"),
+        textureUniform: gl.getUniformLocation(flatTextureShaderProgram, "uTexture"),
+    }
+}
+
+function createSkyBox() {
+    for (let w of walls) {
+        w.wall = new WebGLGeometryQuad(gl, flatTextureShaderProgram);
+        w.wall.create(assetLoader.assets[w.texture]);
+
+        w.wall.worldMatrix.makeIdentity();
+        w.wall.worldMatrix.multiply(w.translation).multiply(w.rotation).multiply(w.scale);
+    }
+}
+
+function createPlanets() {
+    let scale;
+    let translation;
+
+    for (let p of planets) {
+        p.planet = new WebGLGeometryJSON(gl, pointLightShaderProgram);
+        p.planet.create(assetLoader.assets.sphereJSON, assetLoader.assets[p.asset]);
+
+        scale = new Matrix4().makeScale(p.scale, p.scale, p.scale);
+        translation = new Matrix4().makeTranslation(p.translation, 0, 0);
+
+        p.planet.worldMatrix.makeIdentity();
+        p.planet.worldMatrix.multiply(translation).multiply(scale);
+
+        p.alpha = 1.0;
+    }
 }
 
 // -------------------------------------------------------------------------
 function createScene() {
-    groundGeometry = new WebGLGeometryQuad(gl, phongShaderProgram);
-    groundGeometry.create(assetLoader.assets.crackedMudImage);
+    createSkyBox();
+    createPlanets();
 
-    let scale = new Matrix4().makeScale(10.0, 10.0, 10.0);
+    // create sun
+    sun = new WebGLGeometryJSON(gl, flatTextureShaderProgram);
+    sun.create(assetLoader.assets.sphereJSON, assetLoader.assets.sunImage);
 
-    // compensate for the model being flipped on its side
-    let rotation = new Matrix4().makeRotationX(-90);
+    let scale = new Matrix4().makeScale(sunScale, sunScale, sunScale);
+    let translation = new Matrix4().makeTranslation(0, 0, 0);
 
-    groundGeometry.worldMatrix.makeIdentity();
-    groundGeometry.worldMatrix.multiply(rotation).multiply(scale);
+    sun.worldMatrix.makeIdentity();
+    sun.worldMatrix.multiply(translation).multiply(scale);
 
-    sphereGeometry = new WebGLGeometryJSON(gl, phongShaderProgram);
-    sphereGeometry.create(assetLoader.assets.sphereJSON, assetLoader.assets.marbleImage);
+    // create moon
+    moon = new WebGLGeometryJSON(gl, pointLightShaderProgram);
+    moon.create(assetLoader.assets.sphereJSON, assetLoader.assets.moonImage);
 
-    // Scaled it down so that the diameter is 3
-    scale = new Matrix4().makeScale(0.03, 0.03, 0.03);
+    scale = new Matrix4().makeScale(moonScale, moonScale, moonScale);
+    translation = new Matrix4().makeTranslation(2, 0, 0);
 
-    // raise it by the radius to make it sit on the ground
-    let translation = new Matrix4().makeTranslation(0, 1.5, 0);
+    moon.worldMatrix.makeIdentity();
+    moon.worldMatrix.multiply(translation).multiply(scale);
 
-    sphereGeometry.worldMatrix.makeIdentity();
-    sphereGeometry.worldMatrix.multiply(translation).multiply(scale);
+    // create earth clouds
+    clouds = new WebGLGeometryJSON(gl, pointLightShaderProgram);
+    clouds.create(assetLoader.assets.sphereJSON, assetLoader.assets.cloudsImage);
 
-    // create barrel
-    barrelGeometry = new WebGLGeometryJSON(gl, phongShaderProgram);
-    barrelGeometry.create(assetLoader.assets.barrelJSON, assetLoader.assets.barrelImage);
+    scale = new Matrix4().makeScale(cloudScale, cloudScale, cloudScale);
+    clouds.worldMatrix.multiply(planets[2].planet.worldMatrix);
 
-    let barrelTranslation = new Matrix4().makeTranslation(-5, 2, -5);
-    let barrelScale = new Matrix4().makeScale(0.3, 0.3, 0.3);
+    clouds.alpha = 0.5;
 
-    barrelGeometry.worldMatrix.makeIdentity();
-    barrelGeometry.worldMatrix.multiply(barrelTranslation).multiply(barrelScale);
-
-    // create white sphere
-    whiteSphereGeometry = new WebGLGeometryJSON(gl, phongShaderProgram);
-    whiteSphereGeometry.create(assetLoader.assets.sphereJSON);
 }
 
-function rotateLight() {
-    yaw += 0.5;
-    let pitchRotation = new Matrix4().makeRotationX(pitch);
-    let yawRotation = new Matrix4().makeRotationY(yaw);
-    let rotation = yawRotation.multiply(pitchRotation);
-    let lightRotation = rotation.multiplyVector(originalLightPosition);
+function rotateSun() {
+    let yawRotation = new Matrix4().makeRotationY(yaw * 0.85);
+    let scale = new Matrix4().makeScale(sunScale, sunScale, sunScale);
+    let translation = new Matrix4().makeTranslation(0, 0, 0);
 
-    // transformation matrices for sphere
-    let whiteSphereTranslation = new Matrix4().makeTranslation(lightPosition.x, lightPosition.y, lightPosition.z);
-    let whiteSphereScale = new Matrix4().makeScale(0.005, 0.005, 0.005);
+    sun.worldMatrix.makeIdentity();
+    sun.worldMatrix.multiply(yawRotation).multiply(translation).multiply(scale);
+}
 
-    lightPosition.set(lightRotation.x, lightRotation.y, lightRotation.z, lightRotation.w)
+function rotateAndOrbitPlanets() {
+    let orbitRotation;
+    let axisRotation;
+    let scale;
+    let translation;
 
-    // rotate white sphere around
-    whiteSphereGeometry.worldMatrix.makeIdentity();
-    whiteSphereGeometry.worldMatrix.multiply(whiteSphereTranslation).multiply(whiteSphereScale);
+    for (let p of planets) {
+        orbitRotation = new Matrix4().makeRotationY(yaw * p.rotation);
+        axisRotation = new Matrix4().makeRotationY(yaw);
+        scale = new Matrix4().makeScale(p.scale, p.scale, p.scale);
+        translation = new Matrix4().makeTranslation(p.translation, 0, 0);
+
+        p.planet.worldMatrix.makeIdentity();
+        p.planet.worldMatrix.multiply(orbitRotation)
+                            .multiply(translation)
+                            .multiply(axisRotation)
+                            .multiply(scale);
+
+        if (p.name === 'Earth') { // rotate moon and clouds
+            let moonTranslation = new Matrix4().makeTranslation(3.5, 0, 0);
+            let moonOrbit = new Matrix4().makeRotationY(yaw);
+            let moonRotation = new Matrix4().makeRotationY(yaw * 0.4);
+            scale = new Matrix4().makeScale(moonScale, moonScale, moonScale);
+
+            moon.worldMatrix.makeIdentity();
+            moon.worldMatrix.multiply(orbitRotation)
+                            .multiply(translation)
+                            .multiply(moonOrbit)
+                            .multiply(moonTranslation)
+                            .multiply(moonRotation)
+                            .multiply(scale);
+
+            scale = new Matrix4().makeScale(cloudScale, cloudScale, cloudScale);
+
+            clouds.worldMatrix.makeIdentity();
+            clouds.worldMatrix.multiply(orbitRotation)
+                              .multiply(translation)
+                              .multiply(axisRotation)
+                              .multiply(scale);
+        }
+    }
+}
+
+function updateCamera() {
+    if (currPlanet === 0) { // Point camera at entire solar system
+        camera.cameraTarget = new Vector4(0, 0, 0, 1);
+        camera.maxDistance = 100;
+        planetNode.nodeValue = "Solar System";
+    } else {
+        const p = planets[currPlanet - 1];
+        const worldPosition = p.planet.worldMatrix.multiplyVector(new Vector4(0, 0, 0, 1));
+        camera.cameraTarget = worldPosition;
+        camera.maxDistance = 25;
+        planetNode.nodeValue = p.name;
+    }
+
+    camera.update();
 }
 
 // -------------------------------------------------------------------------
 function updateAndRender() {
     requestAnimationFrame(updateAndRender);
+    yaw += 0.3;
 
-    const aspectRatio = gl.canvasWidth / gl.canvasHeight;
+    resizeCanvas(gl.canvas);
+    const aspectRatio = gl.canvas.width / gl.canvas.height;
 
-    rotateLight();
+    rotateSun();
+    rotateAndOrbitPlanets();
+
+    if (appInput.isKeyPressed('a')) {
+        currPlanet = (currPlanet - 1 + 9) % 9;
+    }
+    if (appInput.isKeyPressed('d')) {
+        currPlanet = (currPlanet + 1) % 9;
+    }
 
     time.update();
-    camera.update(time.deltaTime);
+    updateCamera();
+
 
     // specify what portion of the canvas we want to draw to (all of it, full width and height)
-    gl.viewport(0, 0, gl.canvasWidth, gl.canvasHeight);
+    gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
 
     // this is a new frame so let's clear out whatever happened last frame
     gl.clearColor(0.707, 0.707, 1, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-    gl.useProgram(phongShaderProgram);
-    const uniforms = phongShaderProgram.uniforms;
+    gl.useProgram(pointLightShaderProgram);
+    const uniforms = pointLightShaderProgram.uniforms;
     const cameraPosition = camera.getPosition();
     gl.uniform3f(uniforms.lightPositionUniform, lightPosition.x, lightPosition.y, lightPosition.z);
     gl.uniform3f(uniforms.cameraPositionUniform, cameraPosition.x, cameraPosition.y, cameraPosition.z);
 
     projectionMatrix.makePerspective(45, aspectRatio, 0.1, 1000);
-    groundGeometry.render(camera, projectionMatrix, phongShaderProgram);
-    sphereGeometry.render(camera, projectionMatrix, phongShaderProgram);
-    barrelGeometry.render(camera, projectionMatrix, phongShaderProgram);
 
-    // render white sphere using flat color shaders
-    gl.useProgram(flatShaderProgram);
-    whiteSphereGeometry.render(camera, projectionMatrix, flatShaderProgram);
+    // Render skybox
+    gl.useProgram(flatTextureShaderProgram);
 
+    for (let w of walls) {
+        w.wall.render(camera, projectionMatrix, flatTextureShaderProgram);
+    }
+
+    // render sun
+    sun.render(camera, projectionMatrix, flatTextureShaderProgram);
+
+    // Render moon and planets
+    gl.useProgram(pointLightShaderProgram);
+
+    moon.render(camera, projectionMatrix, pointLightShaderProgram);
+
+    for (let p of planets) {
+        p.planet.render(camera, projectionMatrix, pointLightShaderProgram);
+    }
+
+    gl.enable(gl.BLEND);
+    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+
+    clouds.render(camera, projectionMatrix, pointLightShaderProgram);
+
+    gl.disable(gl.BLEND);
+
+    appInput.update();
 }

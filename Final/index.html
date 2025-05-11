@@ -1,3 +1,5 @@
+<!-- Ethan Ayaay -->
+
 <html>
 
 <head>
@@ -28,6 +30,12 @@
 
 <style>
     /* center the canvas on the screen */
+    .container {
+        position: relative;
+        height: 100vh;
+        width: 100vw;
+    }
+
     #webgl-canvas {
         border: solid;
         display: block;
@@ -36,13 +44,32 @@
         bottom: 0;
         left: 0;
         right: 0;
+        width: 100vw;
+        height: 100vh;
         margin: auto;
+    }
+
+    #overlay {
+        position: absolute;
+        left: 10px;
+        top: 10px;
+        padding: 15px;
+        background-color: rgb(44, 44, 44, 0.45);
+        color: white;
+        text-align: center;
+        border-radius: 20px;
+        font-weight: 400;
+        font-family: 'Courier New', Courier, monospace;
     }
 </style>
 </head>
 
 <body>
-    <canvas id="webgl-canvas" width="768" height="512"></canvas>
+    <canvas id="webgl-canvas"></canvas>
+    <div id="overlay">
+        <h1 id="planet"></h1>
+        <p> Use the A or D keys to cycle between planets. </p>
+    </div>
 </body>
 
 </html>

@@ -435,7 +435,6 @@ function updateAndRender() {
     time.update();
     updateCamera();
 
-
     // specify what portion of the canvas we want to draw to (all of it, full width and height)
     gl.viewport(0, 0, gl.canvas.width, gl.canvas.height);
 
@@ -443,17 +442,9 @@ function updateAndRender() {
     gl.clearColor(0.707, 0.707, 1, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-    gl.useProgram(pointLightShaderProgram);
-    const uniforms = pointLightShaderProgram.uniforms;
-    const cameraPosition = camera.getPosition();
-    gl.uniform3f(uniforms.lightPositionUniform, lightPosition.x, lightPosition.y, lightPosition.z);
-    gl.uniform3f(uniforms.cameraPositionUniform, cameraPosition.x, cameraPosition.y, cameraPosition.z);
-
     projectionMatrix.makePerspective(45, aspectRatio, 0.1, 1000);
 
     // Render skybox
-    gl.useProgram(flatTextureShaderProgram);
-
     for (let w of walls) {
         w.wall.render(camera, projectionMatrix, flatTextureShaderProgram);
     }
@@ -462,8 +453,6 @@ function updateAndRender() {
     sun.render(camera, projectionMatrix, flatTextureShaderProgram);
 
     // Render moon and planets
-    gl.useProgram(pointLightShaderProgram);
-
     moon.render(camera, projectionMatrix, pointLightShaderProgram);
 
     for (let p of planets) {
@@ -478,7 +467,6 @@ function updateAndRender() {
 
 
     // render orbit paths
-    gl.useProgram(orbitShaderProgram);
 
     for (let o of orbitPaths) {
         o.render(camera, projectionMatrix, orbitShaderProgram);

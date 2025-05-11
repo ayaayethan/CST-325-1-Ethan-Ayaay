@@ -141,12 +141,14 @@ class WebGLGeometryJSON {
             this.gl.activeTexture(this.gl.TEXTURE0);
             this.gl.bindTexture(this.gl.TEXTURE_2D, this.texture);
             this.gl.uniform1i(uniforms.textureUniform, 0);
+
+            this.gl.uniform1i(uniforms.hasTexture2, 0);
         }
 
         if (this.texture2 && uniforms.textureUniform2) {
             this.gl.activeTexture(this.gl.TEXTURE1);
             this.gl.bindTexture(this.gl.TEXTURE_2D, this.texture2);
-            this.gl.uniform1i(uniforms.textureUniform2, 0);
+            this.gl.uniform1i(uniforms.textureUniform2, 1);
 
             this.gl.uniform1i(uniforms.hasTexture2, 1);
         }

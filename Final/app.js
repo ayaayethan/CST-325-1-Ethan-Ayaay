@@ -33,6 +33,8 @@ let planets = [
     { name: 'Neptune', planet: null, asset: 'neptuneImage', translation: 93, scale: planetScale, rotation: 0.113}
 ]
 
+let earthTilt = 2.5;
+
 let clouds = null;
 let venusAt = null;
 let atmosScale = planetScale + 0.0015;
@@ -249,6 +251,10 @@ function createPlanets() {
         p.planet.worldMatrix.multiply(translation).multiply(scale);
 
         p.alpha = 1.0;
+
+        if (p.name === 'Earth') { // pitch
+            p.planet.worldMatrix.multiply(new Matrix4().makeRotationX(earthTilt));
+        }
     }
 }
 
@@ -324,6 +330,10 @@ function rotateAndOrbitPlanets() {
                             .multiply(scale);
 
         if (p.name === 'Earth') { // rotate moon and clouds
+            if (p.name === 'Earth') { // pitch
+                p.planet.worldMatrix.multiply(new Matrix4().makeRotationX(earthTilt));
+            }
+
             let moonTranslation = new Matrix4().makeTranslation(3.5, 0, 0);
             let moonOrbit = new Matrix4().makeRotationY(yaw);
             let moonRotation = new Matrix4().makeRotationY(yaw * 0.4);

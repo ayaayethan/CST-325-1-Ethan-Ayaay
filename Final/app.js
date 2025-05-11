@@ -1,5 +1,4 @@
 // Ethan Ayaay
-
 'use strict'
 
 let gl;
@@ -32,6 +31,8 @@ let planets = [
     { name: 'Uranus', planet: null, asset: 'uranusImage', translation: 83, scale: planetScale, rotation: 0.142},
     { name: 'Neptune', planet: null, asset: 'neptuneImage', translation: 93, scale: planetScale, rotation: 0.113}
 ]
+
+let orbitPaths = [];
 
 let earthTilt = 3;
 
@@ -95,6 +96,7 @@ const lightPosition = new Vector4(0, 0, 0, 0);
 let pointLightShaderProgram;
 let flatShaderProgram;
 let flatTextureShaderProgram;
+let orbitShaderProgram;
 
 // auto start the app when the html page is ready
 window.onload = window['initializeAndStartRendering'];
@@ -111,6 +113,8 @@ const assetList = [
     { name: 'flatColorTextFS', url: './shaders/flat.color.fs.glsl', type: 'text'},
     { name: 'flatTextureTextVS', url: './shaders/flat.texture.vs.glsl', type: 'text'},
     { name: 'flatTextureTextFS', url: './shaders/flat.texture.fs.glsl', type: 'text'},
+    { name: 'orbitVS', url: './shaders/orbit.vs.glsl', type: 'text'},
+    { name: 'orbitFS', url: './shaders/orbit.fs.glsl', type: 'text'},
     { name: 'sphereJSON', url: './data/sphere.json', type: 'json' },
     { name: 'sunImage', url: './data/sun.jpg', type: 'image'},
     { name: 'mercuryImage', url: './data/mercury.jpg', type: 'image'},
@@ -141,6 +145,7 @@ async function initializeAndStartRendering() {
     gl = getWebGLContext("webgl-canvas");
     gl.enable(gl.DEPTH_TEST);
 
+    // Set planet name
     planetElement = document.querySelector("#planet");
     planetNode = document.createTextNode("Solar System");
     planetElement.appendChild(planetNode);
@@ -210,7 +215,7 @@ function createShaders() {
         projectionMatrixUniform: gl.getUniformLocation(flatShaderProgram, "uProjectionMatrix"),
     }
 
-    //Flat Texture Shader
+    // Flat Texture Shader
     const flatTextureVS = assetLoader.assets.flatTextureTextVS;
     const flatTextureFS = assetLoader.assets.flatTextureTextFS;
 
@@ -227,6 +232,21 @@ function createShaders() {
         projectionMatrixUniform: gl.getUniformLocation(flatTextureShaderProgram, "uProjectionMatrix"),
         textureUniform: gl.getUniformLocation(flatTextureShaderProgram, "uTexture"),
     }
+
+    // Orbit Shader
+    const orbitVS = assetLoader.assets.orbitVS;
+    const orbitFS = assetLoader.assets.orbitFS;
+
+    orbitShaderProgram = createCompiledAndLinkedShaderProgram(gl, orbitVS, orbitFS);
+
+    orbitShaderProgram.attributes = {
+        vertexPositionAttribute: gl.getAttribLocation(orbitShaderProgram, "aPosition"),
+    }
+
+    orbitShaderProgram.uniforms = {
+        viewMatrixUniform: gl.getUniformLocation(orbitShaderProgram, "uViewMatrix"),
+        projectionMatrixUniform: gl.getUniformLocation(orbitShaderProgram, "uProjectionMatrix")
+    }
 }
 
 function createSkyBox() {
@@ -241,7 +261,7 @@ function createSkyBox() {
 
 function createPlanets() {
     let scale;
-    let translation;
+    let translation
 
     for (let p of planets) {
         p.planet = new WebGLGeometryJSON(gl, pointLightShaderProgram);
@@ -261,6 +281,11 @@ function createPlanets() {
         if (p.name === 'Earth') { // tilt earth on its axis
             p.planet.worldMatrix.multiply(new Matrix4().makeRotationX(earthTilt));
         }
+
+        // create orbit path
+        let orbit = new WebGLOrbitJSON(gl);
+        orbit.create(p.translation, 100);
+        orbitPaths.push(orbit);
     }
 }
 
@@ -450,6 +475,14 @@ function updateAndRender() {
 
     clouds.render(camera, projectionMatrix, pointLightShaderProgram);
     venusAt.render(camera, projectionMatrix, pointLightShaderProgram);
+
+
+    // render orbit paths
+    gl.useProgram(orbitShaderProgram);
+
+    for (let o of orbitPaths) {
+        o.render(camera, projectionMatrix, orbitShaderProgram);
+    }
 
     gl.disable(gl.BLEND);
 

@@ -1,8 +1,8 @@
-attribute vec3 a_position;
+attribute vec3 aPosition;
 
-uniform mat4 u_projectionMatrix;
-uniform mat4 u_viewMatrix;
+uniform mat4 uProjectionMatrix;
+uniform mat4 uViewMatrix;
 
 void main() {
-    gl_Position = u_projectionMatrix * u_viewMatrix * vec4(a_position, 1.0);
+    gl_Position = uProjectionMatrix * uViewMatrix * vec4(aPosition, 1.0);
 }

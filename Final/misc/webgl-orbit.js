@@ -15,12 +15,12 @@ class WebGLOrbitJSON {
         vertices.push(x, 0, z);
       }
 
-    const orbitVertices = new Float32Array(vertices)
+    this.orbitVertices = new Float32Array(vertices)
 
     // bind buffer
     this.orbitBuffer = this.gl.createBuffer();
     this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this.orbitBuffer);
-    this.gl.bufferData(this.gl.ARRAY_BUFFER, orbitVertices, this.gl.STATIC_DRAW);
+    this.gl.bufferData(this.gl.ARRAY_BUFFER, this.orbitVertices, this.gl.STATIC_DRAW);
   }
 
   // -------------------------------------------------------------------------
@@ -45,6 +45,6 @@ class WebGLOrbitJSON {
       this.gl.uniformMatrix4fv(uniforms.viewMatrixUniform, false, camera.getViewMatrix().clone().transpose().elements);
       this.gl.uniformMatrix4fv(uniforms.projectionMatrixUniform, false, projectionMatrix.clone().transpose().elements);
 
-      this.gl.drawArrays(this.gl.LINE_LOOP, 0, orbitVertices.length / 3);
+      this.gl.drawArrays(this.gl.LINE_LOOP, 0, this.orbitVertices.length / 3);
     }
 }

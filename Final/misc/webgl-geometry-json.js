@@ -1,5 +1,3 @@
-// Ethan Ayaay
-
 /**
  * This class encapsulates the data and operations needed for rasterizing
  * geometric objects in WebGL. It provides functionality to:

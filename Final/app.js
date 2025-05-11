@@ -34,7 +34,8 @@ let planets = [
 ]
 
 let clouds = null;
-let cloudScale = planetScale + 0.001;
+let venusAt = null;
+let atmosScale = planetScale + 0.0015;
 
 // walls for skybox
 const skyBoxScale = 500;
@@ -125,7 +126,8 @@ const assetList = [
     { name: 'starsRight', url: './data/starsright.png', type: 'image'},
     { name: 'starsTop', url: './data/starstop.png', type: 'image'},
     { name: 'starsBottom', url: './data/starsbottom.png', type: 'image'},
-    { name: 'cloudsImage', url: './data/clouds.jpg', type: 'image'}
+    { name: 'cloudsImage', url: './data/clouds.jpg', type: 'image'},
+    { name: 'venusAtImage', url: './data/venusatmos.jpg', type: 'image'}
 ];
 
 let yaw = 0;
@@ -279,11 +281,19 @@ function createScene() {
     clouds = new WebGLGeometryJSON(gl, pointLightShaderProgram);
     clouds.create(assetLoader.assets.sphereJSON, assetLoader.assets.cloudsImage);
 
-    scale = new Matrix4().makeScale(cloudScale, cloudScale, cloudScale);
+    scale = new Matrix4().makeScale(atmosScale, atmosScale, atmosScale);
     clouds.worldMatrix.multiply(planets[2].planet.worldMatrix);
 
     clouds.alpha = 0.5;
 
+    // create venus atmosphere
+    venusAt = new WebGLGeometryJSON(gl, pointLightShaderProgram);
+    venusAt.create(assetLoader.assets.sphereJSON, assetLoader.assets.venusAtImage);
+
+    scale = new Matrix4().makeScale(atmosScale, atmosScale, atmosScale);
+    venusAt.worldMatrix.multiply(planets[1].planet.worldMatrix);
+
+    venusAt.alpha = 0.8;
 }
 
 function rotateSun() {
@@ -327,10 +337,20 @@ function rotateAndOrbitPlanets() {
                             .multiply(moonRotation)
                             .multiply(scale);
 
-            scale = new Matrix4().makeScale(cloudScale, cloudScale, cloudScale);
+            scale = new Matrix4().makeScale(atmosScale, atmosScale, atmosScale);
 
             clouds.worldMatrix.makeIdentity();
             clouds.worldMatrix.multiply(orbitRotation)
+                              .multiply(translation)
+                              .multiply(axisRotation)
+                              .multiply(scale);
+        }
+
+        if (p.name === 'Venus') { // rotate venus atmopshere
+            scale = new Matrix4().makeScale(atmosScale, atmosScale, atmosScale);
+
+            venusAt.worldMatrix.makeIdentity();
+            venusAt.worldMatrix.multiply(orbitRotation)
                               .multiply(translation)
                               .multiply(axisRotation)
                               .multiply(scale);
@@ -414,6 +434,7 @@ function updateAndRender() {
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
 
     clouds.render(camera, projectionMatrix, pointLightShaderProgram);
+    venusAt.render(camera, projectionMatrix, pointLightShaderProgram);
 
     gl.disable(gl.BLEND);
 

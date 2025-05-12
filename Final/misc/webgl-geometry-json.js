@@ -26,7 +26,7 @@ class WebGLGeometryJSON {
     }
 
     // -----------------------------------------------------------------------------
-    create(jsonFileData, rawImage) {
+    create(jsonFileData, rawImage, rawImage2) {
         // fish out references to relevant data pieces from 'data'
         const verts = jsonFileData.meshes[0].vertices;
         const normals = jsonFileData.meshes[0].normals;
@@ -65,6 +65,24 @@ class WebGLGeometryJSON {
                 this.gl.TEXTURE_2D, 0, this.gl.RGBA, this.gl.RGBA,
                 this.gl.UNSIGNED_BYTE,
                 rawImage
+            );
+            this.gl.generateMipmap(this.gl.TEXTURE_2D);
+            this.gl.bindTexture(this.gl.TEXTURE_2D, null);
+        }
+
+        // bind second texture (night texture)
+        if (rawImage2) {
+            this.texture2 = this.gl.createTexture();
+            this.gl.bindTexture(this.gl.TEXTURE_2D, this.texture2);
+            this.gl.pixelStorei(this.gl.UNPACK_FLIP_Y_WEBGL, true);
+            this.gl.texParameteri(this.gl.TEXTURE_2D, this.gl.TEXTURE_WRAP_S, this.gl.REPEAT);
+            this.gl.texParameteri(this.gl.TEXTURE_2D, this.gl.TEXTURE_WRAP_T, this.gl.REPEAT);
+            this.gl.texParameteri(this.gl.TEXTURE_2D, this.gl.TEXTURE_MIN_FILTER, this.gl.LINEAR_MIPMAP_LINEAR);
+            this.gl.texParameteri(this.gl.TEXTURE_2D, this.gl.TEXTURE_MAG_FILTER, this.gl.LINEAR);
+            this.gl.texImage2D(
+                this.gl.TEXTURE_2D, 0, this.gl.RGBA, this.gl.RGBA,
+                this.gl.UNSIGNED_BYTE,
+                rawImage2
             );
             this.gl.generateMipmap(this.gl.TEXTURE_2D);
             this.gl.bindTexture(this.gl.TEXTURE_2D, null);
@@ -121,6 +139,16 @@ class WebGLGeometryJSON {
             this.gl.activeTexture(this.gl.TEXTURE0);
             this.gl.bindTexture(this.gl.TEXTURE_2D, this.texture);
             this.gl.uniform1i(uniforms.textureUniform, 0);
+
+            this.gl.uniform1i(uniforms.hasTexture2, 0);
+        }
+
+        if (this.texture2 && uniforms.textureUniform2) {
+            this.gl.activeTexture(this.gl.TEXTURE1);
+            this.gl.bindTexture(this.gl.TEXTURE_2D, this.texture2);
+            this.gl.uniform1i(uniforms.textureUniform2, 1);
+
+            this.gl.uniform1i(uniforms.hasTexture2, 1);
         }
 
         // Send our uniforms to the shader

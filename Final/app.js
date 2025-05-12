@@ -36,8 +36,10 @@ let orbitPaths = [];
 
 let earthTilt = 3;
 
+// planet accessories
 let clouds = null;
 let venusAt = null;
+let saturnRing = null;
 let atmosScale = planetScale + 0.0015;
 
 // walls for skybox
@@ -134,7 +136,8 @@ const assetList = [
     { name: 'starsTop', url: './data/starstop.png', type: 'image'},
     { name: 'starsBottom', url: './data/starsbottom.png', type: 'image'},
     { name: 'cloudsImage', url: './data/clouds.jpg', type: 'image'},
-    { name: 'venusAtImage', url: './data/venusatmos.jpg', type: 'image'}
+    { name: 'venusAtImage', url: './data/venusatmos.jpg', type: 'image'},
+    { name: 'saturnRingImage', url: './data/saturnringcolor.jpg', type: 'image'}
 ];
 
 let yaw = 0;
@@ -331,6 +334,17 @@ function createScene() {
     venusAt.worldMatrix.multiply(planets[1].planet.worldMatrix);
 
     venusAt.alpha = 0.8;
+
+    // create saturn ring
+    saturnRing = new WebGLRingJSON(gl);
+    saturnRing.create(5, 10, 256, assetLoader.assets.saturnRingImage);
+
+    scale = new Matrix4().makeScale(planetScale, planetScale, planetScale);
+    let rotation = new Matrix4().makeRotationX(90);
+    saturnRing.worldMatrix.makeIdentity();
+    saturnRing.worldMatrix.multiply(planets[5].planet.worldMatrix).multiply(scale).multiply(rotation);
+
+    saturnRing.alpha = 0.75;
 }
 
 function rotateSun() {
@@ -394,6 +408,13 @@ function rotateAndOrbitPlanets() {
                               .multiply(translation)
                               .multiply(axisRotation)
                               .multiply(scale);
+        }
+
+        if (p.name === 'Saturn') { // rotate ring
+            scale = new Matrix4().makeScale(100, 100, 100);
+            axisRotation = new Matrix4().makeRotationX(90);
+            saturnRing.worldMatrix.makeIdentity();
+            saturnRing.worldMatrix.multiply(p.planet.worldMatrix).multiply(scale).multiply(axisRotation);
         }
     }
 }
@@ -465,9 +486,7 @@ function updateAndRender() {
     clouds.render(camera, projectionMatrix, pointLightShaderProgram);
     venusAt.render(camera, projectionMatrix, pointLightShaderProgram);
 
-
     // render orbit paths
-
     for (let o of orbitPaths) {
         o.render(camera, projectionMatrix, orbitShaderProgram);
     }

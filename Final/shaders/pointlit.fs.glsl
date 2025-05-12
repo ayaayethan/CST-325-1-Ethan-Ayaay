@@ -30,6 +30,7 @@ void main(void) {
         gl_FragColor = mix(nightTex, dayTex, blend); // mix together
     } else {
         vec3 tex = texture2D(uTexture, vTexcoords).rgb;
+
         vec3 ambient = tex * 0.1;
         vec3 diffuseColor = vec3(1.0, 1.0, 1.0) * tex * lambert;
 

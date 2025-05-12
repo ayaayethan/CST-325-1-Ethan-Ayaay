@@ -22,12 +22,12 @@ class WebGLRingJSON {
         // Outer edge
         vertices.push(outerRadius * cos, 0, outerRadius * sin);
         texCoords.push(0, u);
-        normals.push(0, 1, 0);
+        normals.push(1, 0, 0);
 
         // Inner edge
         vertices.push(innerRadius * cos, 0, innerRadius * sin);
         texCoords.push(1, u);
-        normals.push(0, 1, 0);
+        normals.push(1, 0, 0);
     }
 
     for (let i = 0; i < segments; i++) {
@@ -96,7 +96,7 @@ class WebGLRingJSON {
     const attributes = shaderProgram.attributes;
     const uniforms = shaderProgram.uniforms;
 
-    // binding the position buffer
+    // bind position vertices
     this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this.ringPositionBuffer);
     this.gl.vertexAttribPointer(
         attributes.vertexPositionAttribute,
@@ -108,30 +108,35 @@ class WebGLRingJSON {
     );
     this.gl.enableVertexAttribArray(attributes.vertexPositionAttribute);
 
-    // binding the normal buffer
-    this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this.normalBuffer);
-    this.gl.vertexAttribPointer(
-        attributes.vertexNormalsAttribute,
-        3,
-        this.gl.FLOAT,
-        false,
-        0,
-        0
-    );
-    this.gl.enableVertexAttribArray(attributes.vertexNormalsAttribute);
+    // Bind and set the vertex normals if this attribute exists
+    if (attributes.vertexNormalsAttribute !== undefined && attributes.vertexNormalsAttribute !== -1) {
+        this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this.normalBuffer);
+        this.gl.vertexAttribPointer(
+            attributes.vertexNormalsAttribute,
+            3,
+            this.gl.FLOAT,
+            false,
+            0,
+            0
+        );
+        this.gl.enableVertexAttribArray(attributes.vertexNormalsAttribute);
+    }
 
-    // binding the texcoord buffer
-    this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this.ringTexCoordBuffer);
-    this.gl.vertexAttribPointer(
-        attributes.vertexTexcoordsAttribute,
-        2,
-        this.gl.FLOAT,
-        false,
-        0,
-        0
-    );
-    this.gl.enableVertexAttribArray(attributes.vertexTexcoordsAttribute);
+    // Bind and set the texture coordinates if this attribute exists
+    if (attributes.vertexTexcoordsAttribute !== undefined && attributes.vertexTexcoordsAttribute !== -1) {
+        this.gl.bindBuffer(this.gl.ARRAY_BUFFER, this.ringTexCoordBuffer);
+        this.gl.vertexAttribPointer(
+            attributes.vertexTexcoordsAttribute,
+            2,
+            this.gl.FLOAT,
+            false,
+            0,
+            0
+        );
+        this.gl.enableVertexAttribArray(attributes.vertexTexcoordsAttribute);
+    }
 
+    // bind indices
     this.gl.bindBuffer(this.gl.ELEMENT_ARRAY_BUFFER, this.indexBuffer);
 
     // bind ring texture
@@ -139,7 +144,6 @@ class WebGLRingJSON {
       this.gl.activeTexture(this.gl.TEXTURE0);
       this.gl.bindTexture(this.gl.TEXTURE_2D, this.texture);
       this.gl.uniform1i(uniforms.textureUniform, 0);
-      this.gl.uniform1i(uniforms.hasTexture2, 0);
     }
 
     this.gl.uniform1f(uniforms.alphaUniform, this.alpha);
@@ -148,7 +152,6 @@ class WebGLRingJSON {
     this.gl.uniformMatrix4fv(uniforms.viewMatrixUniform, false, camera.getViewMatrix().clone().transpose().elements);
     this.gl.uniformMatrix4fv(uniforms.projectionMatrixUniform, false, projectionMatrix.clone().transpose().elements);
 
-    // this.gl.drawArrays(this.gl.TRIANGLE_STRIP, 0, this.vertexCount);
     this.gl.drawElements(this.gl.TRIANGLES, this.indexCount, this.gl.UNSIGNED_SHORT, 0);
   }
 }

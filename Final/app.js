@@ -485,7 +485,7 @@ function updateAndRender() {
 
     clouds.render(camera, projectionMatrix, pointLightShaderProgram);
     venusAt.render(camera, projectionMatrix, pointLightShaderProgram);
-    saturnRing.render(camera, projectionMatrix, pointLightShaderProgram);
+    saturnRing.render(camera, projectionMatrix, flatTextureShaderProgram);
 
     // render orbit paths
     for (let o of orbitPaths) {

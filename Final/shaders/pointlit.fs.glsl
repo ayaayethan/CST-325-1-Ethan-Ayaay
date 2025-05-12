@@ -34,7 +34,7 @@ void main(void) {
         vec3 ambient = tex * 0.1;
         vec3 diffuseColor = vec3(1.0, 1.0, 1.0) * tex * lambert;
 
-        gl_FragColor = vec4(tex, uAlpha);
+        gl_FragColor = vec4(diffuseColor, uAlpha);
     }
 }
 

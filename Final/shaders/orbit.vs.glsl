@@ -1,3 +1,5 @@
+// Ethan Ayaay
+
 attribute vec3 aPosition;
 
 uniform mat4 uProjectionMatrix;

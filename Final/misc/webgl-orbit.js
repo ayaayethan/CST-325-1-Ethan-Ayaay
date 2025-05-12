@@ -1,3 +1,5 @@
+// Ethan Ayaay
+
 class WebGLOrbitJSON {
   constructor(gl) {
       this.gl = gl;

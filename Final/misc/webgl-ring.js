@@ -1,3 +1,5 @@
+// Ethan Ayaay
+
 class WebGLRingJSON {
   constructor(gl) {
       this.gl = gl;

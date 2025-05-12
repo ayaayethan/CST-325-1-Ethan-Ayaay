@@ -234,6 +234,7 @@ function createShaders() {
         viewMatrixUniform: gl.getUniformLocation(flatTextureShaderProgram, "uViewMatrix"),
         projectionMatrixUniform: gl.getUniformLocation(flatTextureShaderProgram, "uProjectionMatrix"),
         textureUniform: gl.getUniformLocation(flatTextureShaderProgram, "uTexture"),
+        alphaUniform: gl.getUniformLocation(flatTextureShaderProgram, "uAlpha")
     }
 
     // Orbit Shader
@@ -344,7 +345,7 @@ function createScene() {
     saturnRing.worldMatrix.makeIdentity();
     saturnRing.worldMatrix.multiply(planets[5].planet.worldMatrix).multiply(scale).multiply(rotation);
 
-    saturnRing.alpha = 0.75;
+    saturnRing.alpha = 0.5;
 }
 
 function rotateSun() {

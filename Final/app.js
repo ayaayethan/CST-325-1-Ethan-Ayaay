@@ -337,7 +337,7 @@ function createScene() {
 
     // create saturn ring
     saturnRing = new WebGLRingJSON(gl);
-    saturnRing.create(5, 10, 256, assetLoader.assets.saturnRingImage);
+    saturnRing.create(6, 10, 256, assetLoader.assets.saturnRingImage);
 
     scale = new Matrix4().makeScale(planetScale, planetScale, planetScale);
     let rotation = new Matrix4().makeRotationX(90);
@@ -411,8 +411,8 @@ function rotateAndOrbitPlanets() {
         }
 
         if (p.name === 'Saturn') { // rotate ring
-            scale = new Matrix4().makeScale(100, 100, 100);
-            axisRotation = new Matrix4().makeRotationX(90);
+            scale = new Matrix4().makeScale(10, 10, 10);
+            axisRotation = new Matrix4().makeRotationX(10);
             saturnRing.worldMatrix.makeIdentity();
             saturnRing.worldMatrix.multiply(p.planet.worldMatrix).multiply(scale).multiply(axisRotation);
         }
@@ -485,6 +485,7 @@ function updateAndRender() {
 
     clouds.render(camera, projectionMatrix, pointLightShaderProgram);
     venusAt.render(camera, projectionMatrix, pointLightShaderProgram);
+    saturnRing.render(camera, projectionMatrix, pointLightShaderProgram);
 
     // render orbit paths
     for (let o of orbitPaths) {

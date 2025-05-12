@@ -10,34 +10,44 @@ class WebGLRingJSON {
     const vertices = [];
     const texCoords = [];
     const normals = [];
-    const indeces = [];
+    const indices = [];
 
     for (let i = 0; i <= segments; i++) {
         const theta = i / segments * Math.PI * 2;
         const cos = Math.cos(theta);
         const sin = Math.sin(theta);
 
+        const u = i / segments;
+
         // Outer edge
         vertices.push(outerRadius * cos, 0, outerRadius * sin);
-        texCoords.push(0.5 + 0.5 * cos, 0.5 + 0.5 * sin);
+        texCoords.push(0, u);
         normals.push(0, 1, 0);
 
         // Inner edge
-        vertices.push(innerRadius * cos, outerRadius * sin);
-        texCoords.push(
-          0.5 + (innerRadius/outerRadius) * 0.5 * cos,
-          0.5 + (innerRadius/outerRadius) * 0.5 * sin
-        );
+        vertices.push(innerRadius * cos, 0, innerRadius * sin);
+        texCoords.push(1, u);
         normals.push(0, 1, 0);
+    }
 
-        const idx = 2 * i;
-        indeces.push(idx, idx + 1);
+    for (let i = 0; i < segments; i++) {
+      const idx = i * 2;
+
+      const outerCurrent = idx;
+      const innerCurrent = idx + 1;
+      const outerNext = idx + 2;
+      const innerNext = idx + 3;
+
+      // Triangle 1
+      indices.push(outerCurrent, innerCurrent, outerNext);
+      // Triangle 2
+      indices.push(outerNext, innerCurrent, innerNext);
     }
 
     this.vertices = new Float32Array(vertices);
     this.normals = new Float32Array(normals);
     this.texCoords = new Float32Array(texCoords);
-    this.indeces = new Uint16Array(indeces);
+    this.indices = new Uint16Array(indices);
     this.vertexCount = (segments + 1) * 2;
 
     // bind buffer
@@ -59,7 +69,7 @@ class WebGLRingJSON {
     this.gl.bindBuffer(this.gl.ELEMENT_ARRAY_BUFFER, this.indexBuffer);
     this.gl.bufferData(this.gl.ELEMENT_ARRAY_BUFFER, this.indices, this.gl.STATIC_DRAW);
 
-    this.indexCount = this.indeces.length;
+    this.indexCount = this.indices.length;
 
     // bind texture
     if (rawImage) {
@@ -131,7 +141,6 @@ class WebGLRingJSON {
       this.gl.uniform1i(uniforms.textureUniform, 0);
       this.gl.uniform1i(uniforms.hasTexture2, 0);
     }
-
 
     this.gl.uniform1f(uniforms.alphaUniform, this.alpha);
 
